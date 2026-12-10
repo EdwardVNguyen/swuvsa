@@ -12,8 +12,9 @@ The build spec for the SWUVSA website, written for the coding agents that will i
 
 ### 1. Sources of truth, in order
 
-1.  **The interactive artboards on this canvas.** Their `.dc.html` source (`Homepage`, `PartnerSchools`, `Events`, `ExecutiveBoard`, `CPP` and `Contact`, each as `.dc.html` plus `-Mobile.dc.html`) holds the exact markup, colors, sizes, timings, copy and data lists. In the repo they are in `design/` (written in the mockup tool's format, see point 3); with the canvas link, open each in Play to see behavior.
-2.  **This spec sheet** for intent, rules, and anything the artboards cannot show (real embeds, APIs, scroll-only behavior). If the artboards and this sheet disagree, the artboards win; flag the mismatch.
+1.  **The reference screenshots** in `design/reference/` are the visual source of truth: every page as a full-page capture at 1366 px and 390 px with animations in their final state, a 1920 px wide-screen capture of the homepage, and the interaction states (Resources menu open, mobile menu open, an accordion row open, contact form with errors, contact success). They were exported from the approved design at 1× (1 image pixel = 1 CSS pixel). Match them; `design/reference/README.md` lists what each one shows and what it does not (the scroll-linked timeline dot, the Instagram placeholders).
+2.  **The interactive artboards on this canvas.** Their `.dc.html` source (`Homepage`, `PartnerSchools`, `Events`, `ExecutiveBoard`, `CPP` and `Contact`, each as `.dc.html` plus `-Mobile.dc.html`) holds the exact markup, colors, sizes, timings, copy and data lists. In the repo they are in `design/` (written in the mockup tool's format, see point 3); with the canvas link, open each in Play to see behavior.
+3.  **This spec sheet** for intent, rules, and anything the artboards cannot show (real embeds, APIs, scroll-only behavior). If the screenshots, the artboards and this sheet disagree, the screenshots win for how it looks, the artboards for behavior and exact values; flag the mismatch.
 
 ### 2. Stack and structure
 

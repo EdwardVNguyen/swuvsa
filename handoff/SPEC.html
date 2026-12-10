@@ -48,8 +48,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;colo
 
 <h3>1. Sources of truth, in order</h3>
 <ol>
+<li><strong>The reference screenshots</strong> in <code>design/reference/</code> are the visual source of truth: every page as a full-page capture at 1366 px and 390 px with animations in their final state, a 1920 px wide-screen capture of the homepage, and the interaction states (Resources menu open, mobile menu open, an accordion row open, contact form with errors, contact success). They were exported from the approved design at 1&times; (1 image pixel = 1 CSS pixel). Match them; <code>design/reference/README.md</code> lists what each one shows and what it does not (the scroll-linked timeline dot, the Instagram placeholders).</li>
 <li><strong>The interactive artboards on this canvas.</strong> Their <code>.dc.html</code> source (<code>Homepage</code>, <code>PartnerSchools</code>, <code>Events</code>, <code>ExecutiveBoard</code>, <code>CPP</code> and <code>Contact</code>, each as <code>.dc.html</code> plus <code>-Mobile.dc.html</code>) holds the exact markup, colors, sizes, timings, copy and data lists. In the repo they are in <code>design/</code> (written in the mockup tool's format, see point 3); with the canvas link, open each in Play to see behavior.</li>
-<li><strong>This spec sheet</strong> for intent, rules, and anything the artboards cannot show (real embeds, APIs, scroll-only behavior). If the artboards and this sheet disagree, the artboards win; flag the mismatch.</li>
+<li><strong>This spec sheet</strong> for intent, rules, and anything the artboards cannot show (real embeds, APIs, scroll-only behavior). If the screenshots, the artboards and this sheet disagree, the screenshots win for how it looks, the artboards for behavior and exact values; flag the mismatch.</li>
 </ol>
 
 <h3>2. Stack and structure</h3>
