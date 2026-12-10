@@ -8,7 +8,7 @@ This site is built by a software factory: agents claim issues, implement them, r
 
 ## Shared rules
 
-**Sources of truth**, in this order: the issue body, `handoff/design/reference/*.png` (what the approved design looks like), the `handoff/design/*.dc.html` files (exact values, copy and data), `handoff/SPEC.md` (intent and rules), then `GLOSSARY.md` and `docs/adr/`. If the design and the spec disagree, the design wins and the mismatch is listed in the PR.
+**Sources of truth**, in this order: the issue body, `handoff/design/reference/*.png` (what the approved design looks like; `handoff/design/reference/README.md` lists what they cannot show), the `handoff/design/*.dc.html` files (behavior, exact values, copy and data), `handoff/SPEC.md` (intent and rules), then `GLOSSARY.md` and `docs/adr/`. When they disagree, the screenshots win for how it looks and the design files for behavior and exact values; list the mismatch in the PR.
 
 **Owned files.** Every issue lists the paths it owns. Work inside them. When a change outside them is unavoidable, keep it minimal and list it under **Outside owned files** in the PR; the reviewer decides whether it stays.
 
