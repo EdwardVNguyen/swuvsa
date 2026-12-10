@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { PNG } from "pngjs";
 import { BASE_URL, SCREENSHOT_WIDTHS, discoverRoutes, pageName } from "./routes.ts";
-import { SERVE_COMMAND, waitForServer } from "./server.ts";
+import { SERVE_COMMAND, SERVE_ENV, isServerUp, waitForServer } from "./server.ts";
 import { visualDiff } from "./visual-diff.ts";
 
 const OUT_DIR = "test-results/screenshots";
@@ -24,15 +24,6 @@ interface Row {
   heatmap?: string;
   diffPercent?: number;
   sizeNote?: string;
-}
-
-async function serverIsUp(): Promise<boolean> {
-  try {
-    await fetch(BASE_URL);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 async function capture(): Promise<Row[]> {
@@ -74,7 +65,7 @@ async function capture(): Promise<Row[]> {
   return rows;
 }
 
-function summary(rows: Row[]): string {
+function summaryMarkdown(rows: Row[]): string {
   const base = (path: string) => path.split("/").pop();
   const lines = [
     "## Screenshots",
@@ -100,12 +91,12 @@ function summary(rows: Row[]): string {
   return lines.join("\n");
 }
 
-const server = (await serverIsUp())
+const server = (await isServerUp())
   ? undefined
-  : spawn(SERVE_COMMAND, { shell: true, stdio: "inherit", env: { ...process.env, WRANGLER_SEND_METRICS: "false" }, detached: true });
+  : spawn(SERVE_COMMAND, { shell: true, stdio: "inherit", env: { ...process.env, ...SERVE_ENV }, detached: true });
 try {
   await waitForServer();
-  const markdown = summary(await capture());
+  const markdown = summaryMarkdown(await capture());
   console.log(markdown);
   writeFileSync(join(OUT_DIR, "SUMMARY.md"), markdown);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown);

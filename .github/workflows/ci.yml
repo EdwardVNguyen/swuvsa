@@ -66,7 +66,9 @@ jobs:
 
       - name: Link screenshots in the job summary
         if: ${{ !cancelled() && steps.upload-screenshots.outcome == 'success' }}
-        run: echo "Download: ${{ steps.upload-screenshots.outputs.artifact-url }}" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          ARTIFACT_URL: ${{ steps.upload-screenshots.outputs.artifact-url }}
+        run: echo "Download the screenshots and heatmaps from $ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Lighthouse CI
         id: lighthouse

@@ -6,15 +6,23 @@ import { BASE_URL } from "./routes.ts";
  */
 export const SERVE_COMMAND = "npx wrangler dev --local --port 8787 --show-interactive-dev-session=false --log-level warn";
 
-export async function waitForServer(url: string = BASE_URL, timeoutMs = 60_000): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      await fetch(url);
-      return;
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, 250));
-    }
+/** Environment for SERVE_COMMAND: no telemetry, no banner. */
+export const SERVE_ENV = { WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true" };
+
+export async function isServerUp(): Promise<boolean> {
+  try {
+    await fetch(BASE_URL);
+    return true;
+  } catch {
+    return false;
   }
-  throw new Error(`Server at ${url} did not start within ${timeoutMs} ms`);
+}
+
+export async function waitForServer(): Promise<void> {
+  const timeoutMs = 60_000;
+  const deadline = Date.now() + timeoutMs;
+  while (!(await isServerUp())) {
+    if (Date.now() > deadline) throw new Error(`Server at ${BASE_URL} did not start within ${timeoutMs} ms`);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
 }
