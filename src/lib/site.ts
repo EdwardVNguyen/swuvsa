@@ -35,7 +35,10 @@ export type SiteLink = PageLink | ExternalLink;
 
 export const isExternal = (link: SiteLink): link is ExternalLink => "external" in link;
 
-const about: PageLink = { label: "About", href: "/#about" };
+/** The homepage's "Xin Chào. Hello." section. */
+const aboutHref = "/#about";
+
+const about: PageLink = { label: "About", href: aboutHref };
 const eventsPage: PageLink = { label: "Events", href: "/events" };
 const contact: PageLink = { label: "Contact", href: "/contact" };
 
@@ -74,7 +77,7 @@ export interface FooterColumn {
 
 /** The footer's two link columns, in order. */
 export const footerColumns: readonly FooterColumn[] = [
-  { heading: "What We Do", navLabel: "What we do", links: [{ label: "About Us", href: "/#about" }, eventsPage] },
+  { heading: "What We Do", navLabel: "What we do", links: [{ label: "About Us", href: aboutHref }, eventsPage] },
   { heading: "Resources", navLabel: "Resources", links: resourceLinks },
 ];
 

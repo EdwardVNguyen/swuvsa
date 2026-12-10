@@ -33,13 +33,19 @@ export const CONTACT_MAX_LENGTH: Record<ContactField, number> = {
   message: 5000,
 };
 
-const TOO_LONG: Record<ContactField, string> = {
-  first: "Enter a first name of 100 characters or fewer.",
-  last: "Enter a last name of 100 characters or fewer.",
-  email: "Enter an email address of 254 characters or fewer.",
-  subject: "Enter a subject of 200 characters or fewer.",
-  message: "Enter a message of 5,000 characters or fewer.",
+/** How each field is named in its "too long" message. */
+const FIELD_NOUN: Record<ContactField, string> = {
+  first: "a first name",
+  last: "a last name",
+  email: "an email address",
+  subject: "a subject",
+  message: "a message",
 };
+
+const tooLong = (field: ContactField): string =>
+  `Enter ${FIELD_NOUN[field]} of ${CONTACT_MAX_LENGTH[field].toLocaleString("en-US")} characters or fewer.`;
+
+const MALFORMED_EMAIL = "Enter an email address like name@example.com.";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -59,8 +65,8 @@ export function validateContact(input: unknown): ContactValidation {
   const errors: ContactErrors = {};
   for (const field of CONTACT_FIELDS) {
     if (!value[field]) errors[field] = REQUIRED[field];
-    else if (field === "email" && !EMAIL.test(value.email)) errors.email = "Enter an email address like name@example.com.";
-    else if (value[field].length > CONTACT_MAX_LENGTH[field]) errors[field] = TOO_LONG[field];
+    else if (field === "email" && !EMAIL.test(value.email)) errors.email = MALFORMED_EMAIL;
+    else if (value[field].length > CONTACT_MAX_LENGTH[field]) errors[field] = tooLong(field);
   }
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value };
 }
