@@ -22,3 +22,12 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Cloudflare Workers local state and secrets
+.wrangler/
+.dev.vars
+
+# test output (Playwright, screenshots, Lighthouse CI)
+test-results/
+playwright-report/
+.lighthouseci/
