@@ -13,8 +13,22 @@ deny() {
   exit 2
 }
 
+# Resolve a path the way the shell would from directory $2.
+resolve_dir() {
+  local target=${1//[\"\']/}
+  target=${target/#\~/$HOME}
+  [[ $target == /* ]] && echo "$target" || echo "$2/$target"
+}
+
+# The directory each command runs in: the session's cwd, moved by any `cd <dir>` earlier in the chain.
+dir=${cwd:-.}
+
 # Check each command of a chain (&&, ||, ;, |, newlines) on its own.
 while IFS= read -r seg; do
+  if [[ $seg =~ ^[[:space:]]*cd[[:space:]]+([^[:space:]]+)[[:space:]]*$ ]]; then
+    dir=$(resolve_dir "${BASH_REMATCH[1]}" "$dir")
+    continue
+  fi
   seg=" $seg "
 
   if [[ $seg =~ [[:space:]]git([[:space:]]+-C[[:space:]]+[^[:space:]]+)*[[:space:]]+push[[:space:]] ]]; then
@@ -25,14 +39,18 @@ while IFS= read -r seg; do
     if [[ $seg =~ [[:space:]]--(all|mirror)[[:space:]] ]]; then
       deny "push of all branches, which includes main"
     fi
-    # No refspec given: git pushes the current branch, so check whether that is main.
+    # No refspec given: git pushes the current branch of the directory it runs in, so check whether that is main.
+    pushdir=$dir
+    if [[ $seg =~ [[:space:]]git[[:space:]]+-C[[:space:]]+([^[:space:]]+) ]]; then
+      pushdir=$(resolve_dir "${BASH_REMATCH[1]}" "$dir")
+    fi
     args=$(sed -E 's/.*[[:space:]]push[[:space:]]//' <<<"$seg")
     positional=0
     for word in $args; do
       [[ $word == -* ]] || positional=$((positional + 1))
     done
     if (( positional <= 1 )); then
-      branch=$(git -C "${cwd:-.}" branch --show-current 2>/dev/null)
+      branch=$(git -C "$pushdir" branch --show-current 2>/dev/null)
       [[ $branch == main ]] && deny "push while on main"
     fi
   fi

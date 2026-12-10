@@ -74,7 +74,7 @@ The factory adds these to it:
 1. Before you start, read every source the issue cites, `GLOSSARY.md` and the ADRs it touches. Use glossary terms in code, copy and commit messages.
 2. Work in the worktree you were given, inside the issue's owned files. End every commit message with `(#<n>)`, so `code-review` can find the issue.
 3. Before opening the PR, run every check that `.github/workflows/ci.yml` runs and get them all green locally. Compare your page with its reference screenshots at 1366 and 390 px, animations finished, until every difference is fixed or on the issue's **Allowed differences** list.
-4. Push the branch and open a PR whose body has these sections:
+4. Push the branch by name (`git push -u origin <branch>`) and open a PR whose body has these sections:
    - `Closes #<n>`
    - **Summary**: what was built, in a few lines.
    - **Spec mismatches & TODOs**: every disagreement between sources, every `TODO`, each marked resolved (how) or unresolved.
