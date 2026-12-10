@@ -1,19 +1,18 @@
 ---
+import HomeAbout from "../components/home/HomeAbout.astro";
+import HomeHero from "../components/home/HomeHero.astro";
+import HomePosts from "../components/home/HomePosts.astro";
+import HomeStatement from "../components/home/HomeStatement.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<meta name="description" content="The Southwest Union of Vietnamese Student Associations." />
-		<title>Astro</title>
-	</head>
-	<body>
-		<main id="main">
-			<h1>Astro</h1>
-		</main>
-	</body>
-</html>
+<BaseLayout
+  title="Southwest Union of Vietnamese Student Associations"
+  description="The Southwest Union of Vietnamese Student Associations, also known as SWUVSA, is a 501(c)(3) non-profit organization committed to empowering and supporting Vietnamese-American student organizations throughout Colorado, Nevada, Arizona, New Mexico and Utah."
+  headerGlow
+>
+  <HomeHero />
+  <HomeStatement />
+  <HomeAbout />
+  <HomePosts />
+</BaseLayout>

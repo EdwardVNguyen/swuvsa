@@ -1,0 +1,81 @@
+---
+// Stub (#2): the footer landmark and its two labelled link columns. #5 builds the real
+// footer and switches the links to src/lib/site.ts.
+const columns = [
+  {
+    label: "What we do",
+    links: [
+      { href: "/#about", label: "About Us" },
+      { href: "/events", label: "Events" },
+    ],
+  },
+  {
+    label: "Resources",
+    links: [
+      { href: "/partner-schools", label: "Partner Schools" },
+      {
+        href: "https://docs.google.com/document/d/161rxxLj5513rF7U3Jo0xS7XygnofwD1KWAtKaIt1z3k/edit?usp=sharing",
+        label: "Constitution",
+        external: true,
+      },
+      { href: "/executive-board", label: "Executive Board" },
+      { href: "/cpp", label: "CPP" },
+    ],
+  },
+];
+---
+
+<footer>
+  <div class="container">
+    {
+      columns.map(({ label, links }) => (
+        <nav aria-label={label}>
+          <ul>
+            {links.map(({ href, label, external }) =>
+              external ? (
+                <li>
+                  <a class="glow" href={href} target="_blank" rel="noopener noreferrer">
+                    {label}
+                    <span class="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ) : (
+                <li>
+                  <a class="glow" href={href}>
+                    {label}
+                  </a>
+                </li>
+              ),
+            )}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: var(--hairline) solid rgb(255 255 255 / 18%);
+  }
+
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem var(--nav-gap);
+    padding-block: 2rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+</style>

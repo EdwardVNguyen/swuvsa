@@ -1,0 +1,61 @@
+---
+// A small chevron arrow button (SPEC §05 Campaigns carousel, Events page): 1rem chevron,
+// 2.75rem hit area, no circle, glows on hover and keyboard focus. Shared by #9 and #11.
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"button">, "type" | "aria-label"> {
+  direction: "prev" | "next";
+  /** Accessible name, e.g. "Previous post". */
+  label: string;
+}
+
+const { direction, label, class: className, ...attrs } = Astro.props;
+const path = direction === "prev" ? "M13 3L6 10L13 17" : "M7 3L14 10L7 17";
+---
+
+<button type="button" class:list={["chevron", className]} aria-label={label} {...attrs}>
+  <svg aria-hidden="true" focusable="false" viewBox="0 0 20 20">
+    <path d={path} stroke="currentColor" stroke-width="2" fill="none"></path>
+  </svg>
+</button>
+
+<style>
+  .chevron {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgb(255 255 255 / 85%);
+    transition:
+      color var(--duration) ease,
+      filter var(--duration) ease;
+  }
+
+  .chevron svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* The .glow look for an icon: text-shadow cannot light an SVG stroke, so a drop-shadow
+     (the value from the Homepage design's carousel arrows) draws it instead. */
+  .chevron:hover,
+  .chevron:focus-visible {
+    color: var(--white);
+    filter: drop-shadow(0 0 6px rgb(255 255 255 / 70%));
+  }
+
+  .chevron:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: -6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chevron {
+      transition: none;
+    }
+  }
+</style>
