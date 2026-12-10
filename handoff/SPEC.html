@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWUVSA website build spec</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111516;color:#e9ebec;font-family:'Be Vietnam Pro',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.eyebrow{margin:0 0 10px;font-size:13px;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;color:#a9b0b3;font-weight:700}
+h2{margin:0;font-size:34px;line-height:1.15;font-weight:800;letter-spacing:.2px;color:#ffffff}
+h3{margin:0;font-size:18px;line-height:1.3;font-weight:700;color:#ffffff}
+p{margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#f0a3b5}
+.t{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #2c3235;border-radius:12px;background:#171b1c}
+.t th,.t td{padding:16px 18px;text-align:left;vertical-align:top;font-size:15px;line-height:1.5;font-weight:400;color:#d7dbdc;border-bottom:1px solid #2c3235}
+.t thead th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#a9b0b3;font-weight:700;background:#1d2224}
+.t tbody th{color:#ffffff;font-weight:700}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.card{background:#171b1c;border:1px solid #2c3235;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px;line-height:1.5;color:#d7dbdc;border-top:1px solid #2c3235;padding-top:12px}
+.row span:first-child{color:#a9b0b3}
+.row span:last-child{text-align:right;color:#ffffff;font-weight:500}
+.brief{display:flex;flex-direction:column;gap:20px}
+.brief h3{font-size:20px}
+.brief p,.brief li{font-size:16px;line-height:1.65;color:#d7dbdc}
+.brief ul,.brief ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.brief strong{color:#ffffff}
+.callout{border:1px solid #f0a3b5;border-radius:12px;padding:20px 24px;background:#1d1719}
+</style>
+
+</head>
+<body>
+
+<div style="max-width:1240px;margin:0 auto;box-sizing:border-box;padding:72px 40px 96px;display:flex;flex-direction:column;gap:80px">
+
+<header style="display:flex;flex-direction:column;gap:20px;max-width:820px">
+<p class="eyebrow">Southwest Union of Vietnamese Student Associations</p>
+<h1 style="margin:0;font-size:clamp(44px,7vw,84px);line-height:1.02;font-weight:800;letter-spacing:.4px;color:#ffffff">Website design specs</h1>
+<p style="font-size:19px;line-height:1.6;color:#d7dbdc">The build spec for the SWUVSA website, written for the coding agents that will implement it. Start with section 00. Measurements in sections 01–07 began as values read from the desktop frames (1366 px wide) of the Canva design "Copy of [MPR x IT] Website" and were then revised in review; items not in that file are labeled <strong style="color:#ffffff">Proposed</strong>. The canvas holds six pages of interactive artboards (Homepage, Partner Schools, Events, Executive Board, CPP, Contact Us), each at desktop 1366 px and mobile 390 px.</p>
+</header>
+
+<section class="brief" aria-labelledby="agents">
+<div><p class="eyebrow">00 · Read first</p><h2 id="agents">Build brief for agents</h2></div>
+<div class="callout"><p><strong>Audience.</strong> This sheet is instructions for AI coding agents building the production site; the site's maintainer reviews the result. Follow it literally. Where something is not specified, do not invent content or features: leave a clearly marked TODO and list it in your hand-off.</p></div>
+
+<h3>1. Sources of truth, in order</h3>
+<ol>
+<li><strong>The interactive artboards on this canvas.</strong> Their <code>.dc.html</code> source (<code>Homepage</code>, <code>PartnerSchools</code>, <code>Events</code>, <code>ExecutiveBoard</code>, <code>CPP</code> and <code>Contact</code>, each as <code>.dc.html</code> plus <code>-Mobile.dc.html</code>) holds the exact markup, colors, sizes, timings, copy and data lists. In the repo they are in <code>design/</code> (written in the mockup tool's format, see point 3); with the canvas link, open each in Play to see behavior.</li>
+<li><strong>This spec sheet</strong> for intent, rules, and anything the artboards cannot show (real embeds, APIs, scroll-only behavior). If the artboards and this sheet disagree, the artboards win; flag the mismatch.</li>
+</ol>
+
+<h3>2. Stack and structure</h3>
+<ul>
+<li>Frontend: <strong>Astro</strong>, built to static pages. Backend: <strong>one Cloudflare Worker in TypeScript</strong>, for the only two things that need a server: <code>/api/instagram</code> and <code>/api/contact</code>. Everything must stay inside Cloudflare's free plan; the domain is the only paid item. The current prototype deploys to Cloudflare Workers (<code>swuvsa-website.edwardnguyen568.workers.dev</code>); keep that target.</li>
+<li>Free-plan budget and services: Workers free plan (100,000 requests a day); one Workers KV namespace for the Instagram token and the cached feed (free tier: 1,000 writes a day, the site needs a handful); one Cron Trigger on the Worker for the weekly token refresh; secrets set with <code>wrangler secret put</code>. Do not add paid add-ons. If a feature cannot fit the free plan, stop and report it instead of upgrading.</li>
+<li>Routes: <code>/</code> (Homepage), <code>/partner-schools</code>, <code>/events</code>, <code>/contact</code> (Contact Us), <code>/executive-board</code>, <code>/cpp</code>. Constitution is an external link (Google Doc, new tab), not a page.</li>
+<li>Every page is designed; About is not a page but the homepage's "Xin Chào. Hello." section (<code>/#about</code>).</li>
+<li>One shared <code>Header</code> and one shared <code>Footer</code> component on every page. The header takes a prop for the under-nav glow, which is on for the Homepage only. Mark the current page's nav link with <code>aria-current="page"</code> and the glow style the artboards use.</li>
+</ul>
+
+<h3>3. Translate mockup code, do not copy it</h3>
+<ul>
+<li>Artboard syntax (<code>&lt;x-dc&gt;</code>, <code>&lt;sc-for&gt;</code>, <code>&lt;sc-if&gt;</code>, <code>{{ holes }}</code>, <code>class Component extends DCLogic</code>) is the mockup tool's. Rebuild as Astro components with small client scripts only where behavior needs JS.</li>
+<li>Desktop artboards size things in <code>cqw</code> against a 1366 px frame. On the real site use the fluid <code>clamp()</code> values in section 02 and the tokens in section 08, with real breakpoints from section 06. Mobile artboards are designed at 390 px with a 560 px max width.</li>
+<li>Move inline styles into scoped CSS using the tokens. Keep every value the artboards use.</li>
+<li><strong>Units: respect the reader's font size.</strong> Sizes in this sheet are given in rem first with the px measured from the artboards in brackets, at a 16 px root (1 rem = 16 px); fluid sizes are written as <code>clamp(min-rem, 1rem + vw, max-rem)</code>. The artboards follow the same rule: their fixed sizes are already in rem, and px remains only for hairlines, outlines, shadows, small negative offsets and the 560 px / 1366 px frame widths. Desktop artboards still size most layout and display type in <code>cqw</code> (a share of the 1366 px frame), which does not follow the reader's font setting; in the build replace those with the rem-based <code>clamp()</code> values in sections 02 and 08. Values left in px on purpose: frame and image widths, hairlines, outlines, shadow and glow blur, scroll and drag distances. <code>rem</code> for every font size, for spacing and padding around text, for heights that hold text (header, nav rows, buttons, inputs, accordion rows) and for touch targets (44 px = 2.75rem). Fluid sizes use <code>clamp(min-rem, rem + vw, max-rem)</code> so the middle term still grows with the user's setting; a vw-only middle term ignores it. <code>em</code> for letter-spacing and for media queries (48em, not 768px), so breakpoints follow text size. <code>ch</code> or rem for text measure (max-width of paragraphs). <code>%</code>, <code>vw</code> or container units for layout proportions (grid columns, image widths, hero aspect). Keep <code>px</code> only for hairlines and borders, outline width and offset, shadow and glow blur, and image intrinsic sizes. Never set the root font size in px (leave <code>html</code> at 100%). The homepage statement and stats are absolutely positioned in the mockup; rebuild them in normal flow (grid) and place the line and ball from the rendered text, so larger text does not overlap.</li>
+
+<li><strong>Mockup-only, do not ship:</strong> the timed loop that replays the homepage intro animation when the page cannot scroll (production is scroll-driven only); the hero poster with a play link (production embeds the video, section 09); placeholder labels in square brackets.</li>
+</ul>
+
+<h3>4. Content as data</h3>
+<ul>
+<li>Partner schools: the <code>SCHOOLS</code> list in <code>PartnerSchools.dc.html</code> becomes an Astro content collection (name, vsa, org, city, url, logo, mono; lat/lon kept for a possible future map). The summary sentence and the "VSA at the …" titles are generated from it, as in the artboard's <code>schoolSummary()</code> and title logic.</li>
+<li>Events: the <code>EVENTS</code> list in <code>Events.dc.html</code> becomes a collection (event id, title, description, items of year, theme, image, video), newest year first.</li>
+<li>Homepage accordion rows (Mission, Our Members, Vision) and the homepage stats are content entries too, so copy changes need no code edits.</li>
+<li>Recent campaigns: the 9 newest Instagram posts from the server cache (section 09).</li>
+</ul>
+
+<h3>5. Assets</h3>
+<ul>
+<li>All images ship in the repo's <code>assets/</code> folder, grouped by page (<code>brand/</code>, <code>home/</code>, <code>partner-schools/</code>, <code>events/</code>, <code>executive-board/</code>, <code>cpp/</code>); <code>assets/README.md</code> lists each file, where it is used, its size and its alt text. The design files already point at them by relative path. They are final crops: the mountain SVG is already cropped, the footer lotus has no built-in text (render SOUTHWEST / IS THE BEST as HTML), the group and board cut-outs have transparent backgrounds. Copy them into Astro's <code>src/assets/</code> so they go through image optimization.</li>
+<li>Serve images responsively (Astro <code>&lt;Image&gt;</code>, WebP/AVIF, <code>srcset</code>); the low-resolution originals are listed under "Image sizes" below.</li>
+<li>Social icons are Font Awesome Free (CC BY 4.0), inlined as SVG so they take <code>currentColor</code>. Keep the attribution comment.</li>
+</ul>
+
+<p style="margin:12px 0 4px"><strong>Image sizes.</strong> Serve every photo through Astro's image tools at 1× and 2× widths (<code>srcset</code>, WebP/AVIF). These originals are too small for their display size at 2× or for full-width use on wide screens; ask SWUVSA for larger versions and ship the current ones until then:</p>
+<ul>
+<li>Homepage hero poster: 1280 × 720, shown full window width (want 2560 px wide or the video's own frame).</li>
+<li>Partner Schools banner: 768 × 511, shown full window width (want 2560 px wide).</li>
+<li>Homepage About photo: 406 × 292, shown about 608 px wide (want 1216 px wide).</li>
+<li>Executive Board group image: 744 × 668, shown up to 744 px (want about 1500 px wide); board member cut-outs: about 230–315 × 356–414, shown about 460 px tall (want 900 px tall).</li>
+<li>Events: APEX 2016, 2017 and 2018 are about 300 px wide and Summer Summit 2018 is 768 px wide (want 1200 px wide).</li>
+<li>Partner school logos: ASU, CU Denver and Utah are 256 px, UNLV is 150 px (want 512 px each).</li>
+</ul>
+
+<h3>6. Non-negotiables</h3>
+<ul>
+<li>Every interactive element is a real <code>&lt;a&gt;</code> or <code>&lt;button&gt;</code>, keyboard-operable, with a visible focus style, and at least 2.75 × 2.75rem (44 × 44 px) to tap.</li>
+<li>Honor <code>prefers-reduced-motion</code> exactly as the artboards and section 07 describe: no typing, ball, count-up, slides or fades; show final states.</li>
+<li>Text contrast at least 4.5:1 (3:1 for 24 px+). Images have alt text as in the artboards; decorative ones use <code>alt=""</code>.</li>
+<li>External links open in a new tab with <code>rel="noopener noreferrer"</code>.</li>
+<li>No access tokens in client code.</li>
+</ul>
+
+<h3>7. Semantic HTML</h3>
+<p style="margin:0 0 8px">Write markup by meaning, not by look. The artboards' absolutely positioned <code>&lt;div&gt;</code>s are layout scaffolding; do not carry that structure over.</p>
+<ul>
+<li><strong>Landmarks on every page:</strong> one <code>&lt;header&gt;</code>; <code>&lt;nav aria-label="Main"&gt;</code> in it; one <code>&lt;main&gt;</code>; one <code>&lt;footer&gt;</code> whose link columns are <code>&lt;nav&gt;</code>s labelled "What we do" and "Resources". Add a "Skip to content" link as the first focusable element, visible on focus, targeting <code>&lt;main id="main"&gt;</code>.</li>
+<li><strong>Headings:</strong> exactly one <code>&lt;h1&gt;</code> per page (Homepage: the SOUTH WEST IS THE BEST statement; Events and Contact Us: visually hidden h1s as in the artboards; others: the page title). Then <code>&lt;h2&gt;</code> per section and <code>&lt;h3&gt;</code> inside it, never skipping a level and never picking a level for its size. Each <code>&lt;section&gt;</code> is labelled by its heading (<code>aria-labelledby</code>).</li>
+<li><strong>Lists:</strong> nav links, the Resources menu, footer link columns, social icons, the partner school grid, the board members, the event year cards and the campaign cards are <code>&lt;ul&gt;</code>/<code>&lt;li&gt;</code>. The homepage stats are a <code>&lt;dl&gt;</code> or a list, read as "4 states", not "4" and "STATES" apart.</li>
+<li><strong>Buttons vs links:</strong> <code>&lt;a href&gt;</code> when it goes somewhere (pages, external sites, mailto); <code>&lt;button type="button"&gt;</code> when it changes something on the page (menu toggles, Resources, accordion rows, carousel arrows and dots, mobile menu). Never a <code>&lt;div&gt;</code> or <code>&lt;span&gt;</code> with a click handler.</li>
+<li><strong>Disclosure widgets:</strong> Resources menu, mobile menu and accordion toggles carry <code>aria-expanded</code> and <code>aria-controls</code>; accordion buttons sit inside their <code>&lt;h3&gt;</code>. Carousels are a labelled region with <code>aria-roledescription="carousel"</code>, slides labelled "3 of 9", and a polite live region for the current slide; off-screen slides are not focusable.</li>
+<li><strong>Forms:</strong> a real <code>&lt;form&gt;</code>; a visible <code>&lt;label for&gt;</code> on every field; First and Last name grouped in <code>&lt;fieldset&gt;</code> with <code>&lt;legend&gt;Name&lt;/legend&gt;</code>; correct <code>type</code> and <code>autocomplete</code> (given-name, family-name, email); errors linked with <code>aria-describedby</code> and flagged with <code>aria-invalid</code>; the success message in a <code>role="status"</code> region.</li>
+<li><strong>Images:</strong> meaningful photos get short descriptive <code>alt</code>; decorative ones (CPP background, the mountain graphic, the ball and lines) get <code>alt=""</code> or are CSS. Logos that are links get the link's name instead (the header logo link reads "Southwest UVSA home"). Use <code>&lt;figure&gt;</code>/<code>&lt;figcaption&gt;</code> only where a caption is shown.</li>
+<li><strong>Language:</strong> <code>&lt;html lang="en"&gt;</code>; Vietnamese phrases such as "Xin Chào" wrapped in <code>&lt;span lang="vi"&gt;</code> so screen readers pronounce them.</li>
+<li><strong>Current page:</strong> the matching nav link carries <code>aria-current="page"</code>; external links that open a new tab say so in their accessible name.</li>
+<li><strong>Typed and animated text:</strong> the full sentence is in the DOM for assistive tech from the start (the typing effect is visual only, <code>aria-hidden</code> on the animated copy).</li>
+</ul>
+
+<h3>8. Done when</h3>
+<ul>
+<li>Each page matches its desktop artboard at 1366 px and its mobile artboard at 390 px, and degrades cleanly in between.</li>
+<li>At 1920 px and 2560 px wide, every section background, banner and the hero video reach both window edges with no seams or side strips, content stays centered at the capped width, and no horizontal scrollbar appears.</li>
+<li>Every behavior in sections 05 and 07 works with mouse, touch and keyboard.</li>
+<li>An HTML validator reports no errors, and an outline of each page (landmarks and headings, for example from the axe or HeadingsMap browser extensions) matches point 7.</li>
+<li>Lighthouse accessibility is 100 and there are no console errors.</li>
+<li>Every page still works with the browser's default font size set to 24 px and at 200% text zoom: nothing clipped, overlapping or cut off, and the nav stays usable (wrap or switch to the mobile menu earlier).</li>
+<li>Your hand-off lists every TODO and open item from section 09 that is still open.</li>
+</ul>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div><p class="eyebrow">01 · Color</p><h2>Palette</h2></div>
+<div style="overflow-x:auto">
+<table class="t">
+<thead><tr><th scope="col" style="width:9%">Swatch</th><th scope="col" style="width:14%">Token</th><th scope="col" style="width:11%">Hex</th><th scope="col" style="width:36%">Used for</th><th scope="col" style="width:30%">Contrast note</th></tr></thead>
+<tbody>
+<tr><td><div style="width:44px;height:44px;border-radius:8px;background:#111516;border:1px solid #3a4245"></div></td><th scope="row"><code>--ink</code></th><td><code>#111516</code></td><td>Header, hero ground, odd accordion rows, dropdown text</td><td>White text on it is about 18:1.</td></tr>
+<tr><td><div style="width:44px;height:44px;border-radius:8px;background:#191919;border:1px solid #3a4245"></div></td><th scope="row"><code>--charcoal</code></th><td><code>#191919</code></td><td>Statement and stats section ground</td><td>White text about 17:1.</td></tr>
+<tr><td><div style="width:44px;height:44px;border-radius:8px;background:#292929;border:1px solid #3a4245"></div></td><th scope="row"><code>--slate</code></th><td><code>#292929</code></td><td>About, mission and campaigns ground; middle accordion row</td><td>White text about 14.5:1.</td></tr>
+<tr><td><div style="width:44px;height:44px;border-radius:8px;background:#ffffff"></div></td><th scope="row"><code>--white</code></th><td><code>#FFFFFF</code></td><td>All primary text, hairlines, timeline dot, dropdown panel, footer band</td><td>Dark text on it uses <code>--ink</code>.</td></tr>
+<tr><td><div style="width:44px;height:44px;border-radius:8px;background:#6b6b6b"></div></td><th scope="row"><code>--gray</code></th><td><code>#6B6B6B</code></td><td>Stat numerals and labels before the reveal</td><td>About 3.3:1 on <code>--charcoal</code>, which only passes for large bold type. They end white with a glow.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div><p class="eyebrow">02 · Type</p><h2>Type scale</h2></div>
+<p style="font-size:17px;line-height:1.6;color:#d7dbdc;max-width:820px">Sizes are as drawn at 1366 px. The fluid column is <strong style="color:#ffffff">Proposed</strong>: each size divided by 13.66 gives its vw value, capped at the drawn size. Canva stores fonts by internal ID, so I could not read the face names. Web build fonts (Google Fonts, all with full Vietnamese support): <strong style="color:#ffffff">Playfair Display</strong> (400–800) for every heading (h1–h3, including the typed SOUTH WEST statement and "Xin Chào."), the nav, the Resources menu, the mobile menu and the footer; <strong style="color:#ffffff">Montserrat</strong> (300–800, plus 800 italic for the Events headline) for everything else: paragraphs, stats, labels, roles, buttons, forms and the footer wordmark. Headings set lighter than 400 (the Partner Schools, Executive Board and CPP titles) render at Playfair 400. The SOUTH WEST uvsa logo is part of the corner-art SVG, so it needs no web font.</p>
+<div style="overflow-x:auto">
+<table class="t">
+<thead><tr><th scope="col" style="width:17%">Role</th><th scope="col" style="width:9%">Drawn</th><th scope="col" style="width:12%">Weight</th><th scope="col" style="width:11%">Leading</th><th scope="col" style="width:11%">Tracking</th><th scope="col" style="width:20%">Fluid (proposed)</th><th scope="col" style="width:20%">Where</th></tr></thead>
+<tbody>
+<tr><th scope="row">Stat numeral</th><td>24.4375rem (391 px)</td><td>Bold, gray</td><td>1.4</td><td>0</td><td><code>clamp(9.375rem, 1rem + 27.45vw, 24.4375rem)</code></td><td>5 · 5 · 1</td></tr>
+<tr><th scope="row">Display</th><td>6.3125rem (101 px)</td><td>Bold</td><td>1.05</td><td>0.64 / 0.40 / 0.64 / 0.35 / 0.24 em by line</td><td><code>clamp(2.75rem, 1rem + 6.22vw, 6.3125rem)</code></td><td>SOUTH WEST IS THE BEST.</td></tr>
+<tr><th scope="row">Greeting</th><td>3.8rem (60.8 px)</td><td>Bold</td><td>1.05</td><td>0.4 em</td><td><code>clamp(2.25rem, 1rem + 3.29vw, 3.8125rem)</code></td><td>Xin Chào. Hello.</td></tr>
+<tr><th scope="row">Campaigns stack</th><td>3.4813 / 3.0187 / 1.6rem (55.7 / 48.3 / 25.6 px)</td><td>Bold</td><td>1.05</td><td>0.08 em</td><td><code>clamp(1.875rem, 1rem + 2.93vw, 3.5rem)</code> and 87% / 46% of it</td><td>SWUVSA'S RECENT CAMPAIGNS</td></tr>
+<tr><th scope="row">Stat label</th><td>2.85rem (45.6 px)</td><td>Bold, gray</td><td>1.4</td><td>0</td><td><code>clamp(1.375rem, 1rem + 2.20vw, 2.875rem)</code></td><td>STATES, PARTNER SCHOOLS, REGION</td></tr>
+<tr><th scope="row">Row heading</th><td>2.325rem (37.2 px)</td><td>Bold</td><td>1.05</td><td>0.4 em</td><td><code>clamp(1.5rem, 1rem + 1.54vw, 2.3125rem)</code></td><td>Mission rows</td></tr>
+<tr><th scope="row">Footer legal</th><td>1.9062 / 1.3125rem (30.5 / 21 px)</td><td>Bold, gray</td><td>1.4</td><td>0</td><td><code>clamp(1rem, 1rem + 0.37vw, 1.3125rem)</code> for the small line</td><td>© SWUVSA 2026 · 501(c)(3) Nonprofit</td></tr>
+<tr><th scope="row">Nav</th><td>1.275rem (20.4 px)</td><td>Bold</td><td>1.4</td><td>0</td><td>1.125rem (18 px) minimum</td><td>Header links, dropdown items</td></tr>
+<tr><th scope="row">Body</th><td>1.25rem (20 px)</td><td>Bold</td><td>1.64</td><td>0.06 em</td><td><code>clamp(1.0625rem, 1rem + 0.29vw, 1.25rem)</code></td><td>About paragraph</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div><p class="eyebrow">03 · Layout</p><h2>Grid and spacing</h2></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px">
+<div class="card">
+<h3>Frame and margins</h3>
+<div class="row"><span>Design width</span><span>1366 px</span></div>
+<div class="row"><span>Side margins</span><span>3.1875rem (51 px) each, same color as the section</span></div>
+<div class="row"><span>Content width</span><span>about 79rem (1264 px)</span></div>
+<div class="row"><span>Above 1366 px</span><span>Content stops widening and stays centered; backgrounds keep going</span></div>
+<div class="row"><span>Full-width to the window edge</span><span>Section background colors, the header rule and homepage glow, the footer rule and glow, the hero video, the Partner Schools banner photo, the CPP background photo, the Executive Board gold band</span></div>
+<div class="row"><span>Hero video height</span><span>16:9 of the window width, capped at 80% of the window height</span></div>
+<div class="row"><span>Type above 1366 px</span><span>Fixed at the <code>clamp()</code> maximums (section 02)</span></div>
+<div class="row"><span>Body text left edge</span><span>3.2812rem (52.5 px) (flush to margin)</span></div>
+<div class="row"><span>Row heading left edge</span><span>7.6625rem (122.6 px)</span></div>
+<div class="row"><span>Plus icon</span><span>2.9375rem (47 px), 2 px white stroke</span></div>
+</div>
+<div class="card">
+<h3>Header</h3>
+<div class="row"><span>Height</span><span>10.625rem (170 px), then video</span></div>
+<div class="row"><span>Corner art + logo</span><span>one SVG, top-left</span></div>
+<div class="row"><span>Nav row</span><span>y 108, five links</span></div>
+<div class="row"><span>Gap between links</span><span>4.1875rem (67 px)</span></div>
+<div class="row"><span>Dropdown panel</span><span>17.375 × 6.5625rem (278 × 105 px), white</span></div>
+<div class="row"><span>Dropdown item pitch</span><span>2.25rem (36 px)</span></div>
+</div>
+<div class="card">
+<h3>Sections</h3>
+<div class="row"><span>Hero video</span><span>1366 × 768 (16:9)</span></div>
+<div class="row"><span>Accordion rows</span><span>7.875rem (126 px) tall, full width</span></div>
+<div class="row"><span>Row heading inset</span><span>4.375rem (70 px) from rail edge</span></div>
+<div class="row"><span>Campaign cards</span><span>215 / 332 / 215 × 428 px</span></div>
+<div class="row"><span>Card gaps</span><span>2.75 and 3.625rem (44 and 58 px)</span></div>
+<div class="row"><span>Texture overlay</span><span>19% opacity, full bleed</span></div>
+<div class="row"><span>Footer band</span><span>17.1875rem (275 px), white</span></div>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div><p class="eyebrow">04 · Structure</p><h2>Page map</h2></div>
+<div style="overflow-x:auto">
+<table class="t">
+<thead><tr><th scope="col" style="width:5%">#</th><th scope="col" style="width:18%">Section</th><th scope="col" style="width:12%">Height</th><th scope="col" style="width:13%">Ground</th><th scope="col" style="width:52%">Contents</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>Header and nav</td><td>10.625rem (170 px) (was 13.1875rem (211 px) in Canva, shortened)</td><td><code>--ink</code></td><td>One SVG at top-left holding the corner art and the SOUTH WEST uvsa logo. Nav: About, Events, Resources (menu: Partner Schools, Constitution, Executive Board, CPP), Contact (a plain link to <code>/contact</code>; the Canva file shows a Contact menu, which was dropped). The Resources menu opens on hover and pin on click. Font, every page: nav links, the Resources menu items and the mobile menu rows use Playfair Display 600 (Google Fonts), about 1.4375rem (23 px) on desktop and 1.75rem (28 px) for mobile menu rows. The footer also uses Playfair Display: column headings 700, links and the email line 500 (the SOUTHWEST / IS THE BEST wordmark uses Montserrat). Everything else uses Montserrat, except headings, which are Playfair Display. About (nav) and About Us (footer) link to the homepage's "Xin Chào. Hello." section: <code>/#about</code> (the section carries <code>id="about"</code>); on the homepage itself they jump within the page.</td></tr>
+<tr><th scope="row">2</th><td>Hero video</td><td>768 px</td><td><code>--ink</code></td><td>Full-bleed YouTube embed, 1366 × 768.</td></tr>
+<tr><th scope="row">3</th><td>Statement and stats</td><td>105.3125rem (1685 px)</td><td><code>--charcoal</code></td><td>"SOUTH WEST IS THE BEST." in staggered, widely tracked display type. A 1 px white line runs in three short segments at x 31.4%, with a dot at the end of the first. Then "© SWUVSA 2026 / 501(c)(3) Nonprofit" left of the line, a white mountain graphic (475 × 242) right of it, and three stats: 4 STATES, 6 PARTNER SCHOOLS, 1 REGION (the partner schools are in Arizona, Nevada, Colorado and Utah; the e-board may correct this later).</td></tr>
+<tr><th scope="row">4</th><td>About, mission, campaigns</td><td>96rem (1536 px)</td><td><code>--slate</code></td><td>"Xin Chào. Hello." with the intro paragraph and a 608 × 438 image. Three 7.875rem (126 px) rows (Mission, then two placeholders). "SWUVSA'S RECENT CAMPAIGNS" beside a carousel of the 9 latest Instagram posts.</td></tr>
+<tr><th scope="row">5</th><td>Footer</td><td>About 22.1875rem (355 px)</td><td><code>--ink</code></td><td>Your design: lotus mark over "SOUTHWEST / IS THE BEST", then What We Do (About Us, Events), Resources (Partner Schools, Constitution, Executive Board, CPP), and Stay Connected! (eboard@swuvsa.org plus Facebook https://www.facebook.com/swuvsa, Instagram https://www.instagram.com/swuvsa/, Discord https://discord.com/invite/z7ECmfmKhc and YouTube https://www.youtube.com/@SWUVSA, in that order, each opening in a new tab; SWUVSA has no X or LinkedIn). Bottom line, centered under the columns: "The Southwest Union of Vietnamese Student Associations © [current year]" in uppercase Playfair Display 500, tracked .3em (.22em on mobile), gray #8a9093, about 0.9375rem (15 px) desktop / 0.75rem (12 px) mobile; generate the year at build time.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div><p class="eyebrow">05 · Components</p><h2>Component specs</h2></div>
+<div style="overflow-x:auto">
+<table class="t">
+<thead><tr><th scope="col" style="width:16%">Component</th><th scope="col" style="width:44%">As drawn</th><th scope="col" style="width:40%">Proposed behavior</th></tr></thead>
+<tbody>
+<tr><th scope="row">Nav link</th><td>1.275rem (20.4 px) bold white, 4.1875rem (67 px) apart, no underline or box. The row of links is right-aligned, ending at a 5.6% right inset (the same inset as the logo on the left).</td><td>White glow on hover and keyboard focus, fading in over 200 ms: text-shadow 0 0 10px at 70% and 0 0 24px at 35%, the same look as the stats, no underline. Resources keeps the glow while its menu is open. On the Homepage only, the header casts a white glow onto the video below: box-shadow 0 6px 30px at 30% white, plus a 1 px bottom border at 14% white. Other pages have no header glow. Mark the current page with <code>aria-current</code>.</td></tr>
+<tr><th scope="row">Nav dropdowns</th><td>White panel 278 px wide, ink bold items right-aligned, 2.25rem (36 px) pitch, 2.3125rem (37 px) below the link. Canva draws only Contact's, open; that menu was dropped.</td><td>One menu: Resources, whose label carries a small down chevron (0.7 em, 0.45 em after the text, current color) that flips up while the menu is open, over 200 ms (instant under reduced motion) (Partner Schools, Constitution, Executive Board, CPP); Constitution opens the constitution Google Doc in a new tab instead of a page (same in the footer). About, Events and Contact are plain links. All closed on load. Hover previews a menu and it starts fading out the moment the pointer leaves the link and menu; the two share one continuous hover area, so the gap between them doesn't close it. Clicking the label (or Enter/Space) pins the menu; clicking the label again, clicking outside, Esc, or choosing an item closes it. Menus fade in and out over 200 ms (instant under reduced motion). Items underline on hover. 2.75rem (44 px) minimum touch targets in the real build.</td></tr>
+<tr><th scope="row">Partner Schools page</th><td>Not in the Canva file; the old site used a static map picture with 3 schools.</td><td>Its own canvas page. Title banner: full-width group photo (30% of page width tall on desktop, 15rem (240 px) on mobile) under a 55% ink overlay, with "PARTNER SCHOOLS" centered in light-weight (300), widely tracked white caps; the photo is only 768 px wide, so get a 2000 px+ version for the real build. Below, on charcoal (#191919): a centered sentence built from the list ("SWUVSA is made up of six partner schools: two from Arizona, two from Nevada, one from Colorado, and one from Utah."), then a grid of large circular logos (3 per row on desktop, 2 on mobile), each with the city in small gray text and "VSA at [school]" (VASA for Utah; "the" is added before names starting with "University of") in larger regular-weight white text; the whole item links to the school's site in a new tab and its logo glows on hover. The grid comes from one SCHOOLS list in the code: to add a school, add one entry (name, vsa, city, url, logo, mono). Links (each opens in a new tab): Arizona State University → <code>https://sundevilcentral.eoss.asu.edu/vsa/home/</code>; University of Arizona → <code>https://linktr.ee/VSA.UArizona</code>; University of Colorado Denver → <code>https://linktr.ee/ucdenver.vsa</code>; University of Nevada, Las Vegas → <code>https://unlv-vsa.mailchimpsites.com/</code>; University of Nevada, Reno → <code>https://linktr.ee/UNRVietStudents</code>; University of Utah → <code>https://vasauofu.weebly.com/</code>.</td></tr>
+<tr><th scope="row">Mobile menu</th><td>Not in the Canva file.</td><td>The hamburger (three 28 × 2 px lines) morphs into an X over 250 ms and opens a full-screen ink panel under the 4.5rem (72 px) header, fading and sliding in 8 px over 250 ms. Rows are 4rem (64 px) tall, 1.625rem (26 px) bold white, separated by 12% white hairlines: About, Events, Resources, Contact. Resources expands in place (chevron flips, 300 ms slide) to show its links at 1.125rem (18 px) semibold, indented. Contact is a plain link. Rows glow like the desktop nav. Tapping a link, the X, or Esc closes the menu. In the real build, fix the panel to the viewport, lock page scroll while it's open, and keep focus inside it. No motion under reduced motion.</td></tr>
+<tr><th scope="row">Side margins</th><td>3.1875rem (51 px) each side. The red bands and "CONTAINER" label in Canva are layout guides and do not ship.</td><td>Same color as the section behind, so no visible rail. Content sits inside the margins.</td></tr>
+<tr><th scope="row">Accordion row</th><td>7.875rem (126 px) band, heading at x 122.6, white 2.9375rem (47 px) plus icon in the left margin. Colors alternate ink, slate, ink.</td><td>Each title is a button (<code>aria-expanded</code>) that opens a description panel under it, in the row's own color, indented to line up with the title. Only one row is open at a time: opening another closes the open one, and clicking the open row closes it. All rows start closed. The + rotates 45° into an X over 250 ms; the panel slides open or closed over 300 ms and pushes the rows and the campaigns below it down. No motion under <code>prefers-reduced-motion</code>. Rows: Mission, Our Members, Vision, each holding one paragraph of the old site's mission copy.</td></tr>
+<tr><th scope="row">Stat block</th><td>24.4375rem (391 px) gray numeral with a 2.85rem (45.6 px) label offset beside it, stepping down and right across the three stats.</td><td>Count-up on first scroll into view, disabled under <code>prefers-reduced-motion</code>.</td></tr>
+<tr><th scope="row">Campaigns carousel</th><td>Three portrait cards 215 × 428, middle card 332 wide. Heading stacks 3.4813 / 3.0187 / 1.6rem (55.7 / 48.3 / 25.6 px), right-aligned beside the cards. A rotated 203 × 428 image overlays the first and third cards.</td><td>Shows SWUVSA's 9 latest Instagram posts, newest first, updating on its own. Desktop: three visible, the current post in the big middle slot; it loops. Move by swiping or dragging (40 px threshold), the 9 dots under the cards, or two small chevron arrows (1rem (16 px), no circle, 2.75rem (44 px) hit area, glow on hover, same as the Events page) placed in the same row just left of the dots. Clicking a side card brings it to the middle; clicking the middle card opens the post's permalink on Instagram in a new tab. Cards slide over 450 ms; no autoplay. Mobile: a native swipe strip of 240 × 360 cards that snap into place. If fewer than 9 posts come back, show only those.</td></tr>
+<tr><th scope="row">Footer</th><td>Canva drew a white band with one graphic; replaced by your dark footer design. The legal lines live in the statement section, not here.</td><td>Ink ground, four columns (logo 14.4% of width, What We Do and Resources link columns, "Stay Connected!" right-aligned with email and social icons), 5% side padding. Headings 1.875rem (30 px) bold white; links 1.4375rem (23 px) semibold #D0D3D4 that turn white and glow on hover, like the nav. Social icons in 2.75rem (44 px) tap targets that glow on hover. Separation from the section above (for the design team's hierarchy note): 1 px top border at 18% white, an upward glow (box-shadow 0 -4px 22px at 12%) mirroring the nav's, and 4.25rem (68 px) top padding. Mobile: logo, then the two link columns side by side, then Stay Connected!, left-aligned.</td></tr>
+<tr><th scope="row">Events page</th><td>Not in the Canva file; the old site listed Summer Summit and APEX years with photos.</td><td>Its own canvas page. Intro: a 60/40 grid on ink, a square photo (teal shirts with foam hammers) on the left and "Transform The Future Of SWUVSA" on the right in 800-weight italic white, about 4.4375rem (71 px) on desktop; the page's h1 "Events" is visually hidden. On mobile the photo stacks above and the headline is centered. Then one section per event (Summer Summit on ink, APEX on charcoal): a wide-tracked title, its description, and a horizontal carousel of year cards, newest first. Each card: a 3:2 photo with a bottom gradient and the year in large glowing white numerals bottom-left, then the theme in quotes when there is one, and a "Watch the recap video" link where a video exists (Summer Summit 2015). Cards snap; the next card peeks in. Two small chevron buttons (no circles) sit under the first card and scroll by about one card; swipe, drag and trackpad also work. No autoplay. Summer Summit and APEX descriptions are identical on the old site; confirm the real copy.</td></tr>
+<tr><th scope="row">Executive Board page</th><td>Not in the Canva file; layout from a UVSA Gulf Coast board page.</td><td>Route <code>/executive-board</code>, linked from Resources in the nav and footer (Resources is marked current). Hero on ink: h1 "EXECUTIVE BOARD" in 300 weight, tracked .3em, centered; under it the group image (board members around the gold and red lotus emblem, transparent background, 744 × 668). A gold band (#e0b77c) runs the full page width behind the image, lined up with the emblem (top 63.77%, height 4.34% of the image). The image's own bar ends were erased so the CSS band draws the whole line with no seam; the emblem circle sits on top of it. Then a charcoal section listing members, one row each, no dividers: on the left a 4:5 box with no background, the member's cut-out photo standing on its bottom edge, its lowest 22% faded into the background with a CSS mask (linear-gradient to top, transparent to opaque) so it never ends in a hard cut; no line or glow; on the right the name (300 weight, about 3.125rem (50 px)) followed by pronouns in parentheses when given (smaller, grey, 400 weight), the role in tracked uppercase 600, then the bio paragraphs (max 62 characters per line). Columns 5:8 on desktop. On mobile each profile stacks and is centered: photo box (max 21.25rem (340 px)) centered, then name, pronouns and role centered; bio paragraphs stay left-aligned for readability. No dividers between members. Keep members in a content collection (name, role, photo, bio paragraphs, order). Current board, in this order: Angela Tran (President), Hieu Nguyen (External Vice President), Leon Huynh (Internal Vice President), Annika Miyata (Secretary); bios are in the artboard data, copy them verbatim. The group photo also shows two former board members; keep the image as is, but they get no rows.</td></tr>
+<tr><th scope="row">CPP page</th><td>Not in the Canva file; layout from the UNAVSA CPP page.</td><td>Route <code>/cpp</code>, linked from Resources in the nav and footer (Resources marked current). One centered column on ink, up to 55rem (880 px): h1 "Collective Philanthropy Project (CPP)" in 300 weight white, about 4.25rem (68 px) desktop / 2.25rem (36 px) mobile; the description paragraph (left-aligned, max 62 characters per line, #d7dbdc); then a "2025–2026 Beneficiary" button that opens https://www.vnah-hev.org/ in a new tab. The button matches the Contact page Submit button: ink fill, white text, 1 px white border, filling white with black text on hover and focus. Update the beneficiary year and link each year (keep them in config). Background: a SWUVSA group photo (members posing on house steps) covers the whole section (object-fit cover, centered at 40% down) at 28% opacity, under an ink gradient that fades it out to solid #111516 at the top and bottom edges (ink, 35% ink from 28% to 68%, ink); the text sits on top, and the photo is decorative (empty alt).</td></tr>
+<tr><th scope="row">Contact Us page</th><td>Not in the Canva file; layout from the old site's contact page.</td><td>Route <code>/contact</code>; the Contact nav link and the footer's Contact Us link go here. On ink, a single column up to 55rem (880 px): a visually hidden h1 "Contact Us", the line "Have questions? Please complete the form below!", then the form. Fields: Name as a fieldset with First name and Last name side by side (stacked on mobile), Email, Subject, Message (textarea, 12.5rem (200 px) min, resizable). Every label is visible above its field and reads "(required)". Inputs are light (#f8f8f8, 1 px #c9cdcf border, square corners, 3.25rem (52 px) tall, 1.0625rem (17 px) ink text) with a white outline and glow on focus. A "Submit" button: ink fill, white text, 1 px white border; on hover and keyboard focus it fills white with black text over 200 ms (instant under reduced motion), and focus also gets a 2 px white outline. Validate on submit only: each empty or malformed field gets a 2 px #ff8a8a border, <code>aria-invalid</code>, and a message below it in #ffb3b3 linked by <code>aria-describedby</code>, and focus moves to the first invalid field. On success the form is replaced by a <code>role="status"</code> panel: "Message sent", "Thanks, [first name]. We will reply to [email] as soon as we can.", and a "Send another message" button. The mockup fakes success. Real build: POST JSON to <code>/api/contact</code> on the Worker, which validates again server-side and emails eboard@swuvsa.org (Cloudflare Email Workers <code>send_email</code> to that verified address, or a free-tier form or email service; no paid plan), sets Reply-To to the sender, and rate-limits by IP; add Cloudflare Turnstile or a hidden honeypot field against spam; disable the button and show "Sending…" while waiting; on failure keep the typed values and show an error above the button telling the person to try again or email the eboard directly.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div><p class="eyebrow">06 · Responsive</p><h2>Breakpoints (proposed)</h2></div>
+<div style="overflow-x:auto">
+<table class="t">
+<thead><tr><th scope="col" style="width:16%">Element</th><th scope="col" style="width:28%">80em (1280 px) and up</th><th scope="col" style="width:28%">48em to 80em (768 to 1279 px)</th><th scope="col" style="width:28%">Under 48em (768 px)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Side margins</th><td>3.1875rem (51 px)</td><td>2rem (32 px)</td><td>1.5rem (24 px)</td></tr>
+<tr><th scope="row">Nav</th><td>Four links in a row</td><td>Same, gap shrinks to 2rem (32 px)</td><td>Menu button, full-screen list</td></tr>
+<tr><th scope="row">Display type</th><td>6.3125rem (101 px), staggered</td><td>Fluid, stagger halves</td><td>9% of width, same stagger, tracking cut to about 60%</td></tr>
+<tr><th scope="row">Stats</th><td>Staggered diagonal</td><td>Staggered, smaller numerals</td><td>Stacked vertically, each row centered on its own; numerals 32% of width (about 7.8125rem (125 px)), labels 6.4% (about 1.5625rem (25 px)) top-aligned to the numeral with a 0.875rem (14 px) gap, PARTNER SCHOOLS on two lines, about 2.9375rem (47 px) between rows. No bottom line segment. Same ball, typing and glow; the ball's fades shorten to 30 px.</td></tr>
+<tr><th scope="row">Accordion rows</th><td>7.875rem (126 px) rows</td><td>6rem (96 px) rows</td><td>4.5rem (72 px) rows, heading 1.5rem (24 px)</td></tr>
+<tr><th scope="row">Campaigns carousel</th><td>Three visible, middle larger, arrows and dots</td><td>Same, narrower</td><td>Native swipe strip, cards snap</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div><p class="eyebrow">07 · Motion</p><h2>Intro animation</h2></div>
+<p style="font-size:17px;line-height:1.6;color:#d7dbdc;max-width:820px">Described by you and your screenshot, not read from the Canva file, which exposed no animation data. The count-up and the rise on the stats are my guess. Only the ball follows the user's scroll; the typing and the stats reveal each play on their own once triggered. In the canvas view the page cannot scroll, so the artboard autoplays the sequence on a loop; open it in the full window to see it follow your scroll.</p>
+<div style="overflow-x:auto">
+<table class="t">
+<thead><tr><th scope="col" style="width:18%">Effect</th><th scope="col" style="width:14%">Timing</th><th scope="col" style="width:18%">Easing</th><th scope="col" style="width:50%">Behavior</th></tr></thead>
+<tbody>
+<tr><th scope="row">Ball drop</th><td>Follows scroll</td><td>None (tied to scroll position)</td><td>The 1.7937rem (28.7 px) dot rests on the top line level with the top of "SOUTH" (y 6.9% of page width). As the user scrolls it moves down at x 31.4%, holding a point about 40% down the viewport, and stops where the stats begin (y 77%). Lines exist only above the rest position, beside the mountain graphic, and at the bottom of the section, so none crosses the letters. The fade is tied to scroll, not time, and is linear over 60 px. At rest the dot is fully visible at the top of SOUTH (y 6.9% of page width). It travels down the top line with scroll, fades out over the last 60 px before the line ends beside WEST, then travels hidden past IS THE BEST. It fades in over the first 60 px of the middle line, stays solid, then fades out over the last 60 px and is gone when it lands beside the stats. It stays gone there. Scrolling back up reverses all of this. With reduced motion, the dot shows at rest.</td></tr>
+<tr><th scope="row">Typing</th><td>Starts when about 25% of the section is in view; plays once, 2.5 s</td><td>Linear, 19 characters (about 130 ms each)</td><td>SOUTH, WEST, IS, THE, BEST. type in place in that order. Once started it runs on its own, wherever the user scrolls. A thin caret (0.07em wide, 0.8em tall) follows the typing and, once done, stays after the period in BEST. and keeps blinking at 1 s intervals. Under reduced motion it shows steady, without blinking.</td></tr>
+<tr><th scope="row">Stats reveal</th><td>Autoplays once when the stats scroll into view (top of the stats 80% down the viewport): 350 ms stagger, 900 ms each</td><td>Ease-out cubic</td><td>4 STATES, 6 PARTNER SCHOOLS and 1 REGION fade in one after another, rise about 3% of page width, count up from 0, and shift from gray to white with a white glow (text-shadow 0 0 30px at 55% and 0 0 82px at 28%). Each label sits 1.375rem (22 px) (1.6% of page width) right of its numeral, top-aligned 6.25rem (100 px) down; the numeral reserves the width of its final digit so the label does not shift during the count-up.</td></tr>
+<tr><th scope="row">Reduced motion</th><td>None</td><td>None</td><td>Show the final state at once. No ball, no typing, no count-up.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<div><p class="eyebrow">08 · Build</p><h2>Tokens for CSS</h2></div>
+<pre style="margin:0;padding:24px;background:#171b1c;border:1px solid #2c3235;border-radius:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;line-height:1.7;color:#d7dbdc">/* 1rem = 16px; never set html font-size in px */
+:root {
+  --ink: #111516;      --charcoal: #191919;   --slate: #292929;
+  --white: #ffffff;    --gray: #6b6b6b;       --muted: #8a9093;
+
+  --margin-x: 3.1875rem;  /* 51px */
+  --header-h: 10.625rem;  /* 170px */
+  --row-h: 7.875rem;      /* 126px */
+  --nav-gap: 4.1875rem;   /* 67px */
+  --container: 79rem;     /* 1264px */
+  --tap: 2.75rem;         /* 44px minimum touch target */
+  --hairline: 1px;
+
+  --font-display: "Playfair Display", Georgia, serif;  /* headings, nav, footer */
+  --font-body: "Montserrat", system-ui, sans-serif;    /* everything else */
+
+  /* clamp(min, rem + vw, max): the rem term keeps user font settings in play */
+  --fs-display: clamp(2.75rem, 1rem + 6.22vw, 6.3125rem);   /* 44-101px */
+  --fs-greeting: clamp(2.25rem, 1rem + 3.29vw, 3.8125rem);  /* 36-61px */
+  --fs-row: clamp(1.5rem, 1rem + 1.54vw, 2.3125rem);        /* 24-37px */
+  --fs-nav: clamp(0.9375rem, 0.5rem + 1.1vw, 1.4375rem);    /* 15-23px */
+  --fs-body: clamp(1.0625rem, 0.875rem + 0.45vw, 1.25rem);  /* 17-20px */
+}
+
+/* breakpoints in em (section 06): 48em = 768px, 80em = 1280px */</pre>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px;max-width:820px">
+<div><p class="eyebrow">09 · Open items</p><h2>Open items and integrations</h2></div>
+<p style="font-size:17px;line-height:1.65;color:#d7dbdc">Nothing is waiting on the maintainer. The Summer Summit and APEX descriptions are intentionally near-identical; ship them as written.</p>
+<div style="display:flex;flex-direction:column;gap:12px;font-size:17px;line-height:1.6;color:#d7dbdc">
+<p><strong style="color:#ffffff">Assets in place.</strong> Header logo (HeaderLogo.webp), hero poster, about group photo, mountain (IntroMountain.svg, with the empty space above and below trimmed in a copy), footer lotus (FooterLogo.png, cropped in a copy to just the lotus so its built-in "SOUTHWEST / IS THE BEST" text doesn't show; that text is live HTML under it instead), and the six Font Awesome Free social icons, inlined so they take the link color. Font Awesome Free icons are CC BY 4.0; keep the attribution comment in the code.</p>
+<p><strong style="color:#ffffff">Asset notes.</strong> Icon.svg (crest with white outline plus wordmark) is 860 KB because it wraps two raster images, so the mockups use the 43 KB HeaderLogo.webp. Export a true vector or a 2x WebP if you want the outlined crest. The about photo is only 406 × 292 and is shown at 608 × 438 on desktop, so it will look soft: get a 1200 px wide or larger version. Hero video: the mockup shows the poster with a play button that opens <code>youtube.com/watch?v=yRx52_8LGHI</code> (artboards cannot embed players). The real build embeds it autoplaying: <code>&lt;iframe src="https://www.youtube-nocookie.com/embed/yRx52_8LGHI?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=yRx52_8LGHI&amp;playsinline=1&amp;rel=0" title="Introduction to SWUVSA" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen&gt;</code> at 16:9, full width. Browsers only allow autoplay when the video starts muted, so keep <code>mute=1</code>; YouTube's own controls let people unmute or pause. Under <code>prefers-reduced-motion</code>, drop <code>autoplay=1</code> and show the poster until someone presses play.</p>
+<p><strong style="color:#ffffff">Instagram feed.</strong> Instagram's Basic Display API is gone, so the feed needs SWUVSA's account to be a Business or Creator account and an app using "Instagram API with Instagram Login" (permission <code>instagram_business_basic</code>). Fetch <code>GET graph.instagram.com/&lt;IG_USER_ID&gt;/media</code> with <code>media_type</code>, <code>media_url</code>, <code>thumbnail_url</code>, <code>permalink</code>, <code>timestamp</code> in the Worker, keep the 9 newest, and cache them in KV for about an hour, so the access token never reaches the browser. Long-lived tokens last 60 days: a weekly Cron Trigger calls <code>GET graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token</code> and writes the new token to KV (a Worker cannot rewrite its own secrets, so the secret holds only the first token and KV holds the current one). Do not keep media URLs long-term; Instagram's image links expire, so re-fetch on each cache refresh. <strong style="color:#ffffff">Setup (maintainer, one time):</strong> the Instagram account is switched to Business or Creator (free, in Instagram settings); a Business-type Meta app is created under a SWUVSA-controlled login; the account owner logs in once at "Generate token" in the app's Instagram API setup; the token is stored with <code>wrangler secret put IG_TOKEN</code>. If the Meta dashboard asks for App Review / Advanced Access, allow a few days before launch. <code>media_url</code> can be missing for videos with licensed audio: fall back to <code>thumbnail_url</code>. Per Meta's reference, <code>caption</code> is only offered through the Facebook Login variant, so plan cards without captions. <strong style="color:#ffffff">Not a blocker:</strong> build the carousel first against a local fixture of 9 sample posts (same fields as the API response) behind the same <code>/api/instagram</code> route, and connect the real account later; until a token is configured the route serves the fixture, and if it ever returns no posts the section shows a "Follow us on Instagram" link to https://www.instagram.com/swuvsa/ instead of empty cards.</p>
+<p><strong style="color:#ffffff">Mobile.</strong> Your account also has a 375 × 600 copy and an Instagram Story copy of this design. I did not read them, so the mobile artboard follows my proposed breakpoints.</p>
+</div>
+</section>
+
+</div>
+
+</body>
+</html>
