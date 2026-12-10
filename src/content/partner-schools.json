@@ -1,0 +1,75 @@
+[
+  {
+    "id": "arizona-state-university",
+    "order": 1,
+    "name": "Arizona State University",
+    "vsa": "ASU VSA",
+    "city": "Tempe, Arizona",
+    "url": "https://sundevilcentral.eoss.asu.edu/vsa/home/",
+    "logo": "../assets/partner-schools/logo-asu.png",
+    "mono": "ASU",
+    "lat": 33.42,
+    "lon": -111.93
+  },
+  {
+    "id": "university-of-arizona",
+    "order": 2,
+    "name": "University of Arizona",
+    "vsa": "UA VSA",
+    "city": "Tucson, Arizona",
+    "url": "https://linktr.ee/VSA.UArizona",
+    "logo": "../assets/partner-schools/logo-arizona.webp",
+    "mono": "UA",
+    "lat": 32.23,
+    "lon": -110.95
+  },
+  {
+    "id": "university-of-colorado-denver",
+    "order": 3,
+    "name": "University of Colorado Denver",
+    "vsa": "CU Denver VSA",
+    "city": "Denver, Colorado",
+    "url": "https://linktr.ee/ucdenver.vsa",
+    "logo": "../assets/partner-schools/logo-cu-denver.png",
+    "mono": "CU",
+    "lat": 39.745,
+    "lon": -105
+  },
+  {
+    "id": "university-of-nevada-las-vegas",
+    "order": 4,
+    "name": "University of Nevada, Las Vegas",
+    "vsa": "VSA UNLV",
+    "city": "Las Vegas, Nevada",
+    "url": "https://unlv-vsa.mailchimpsites.com/",
+    "logo": "../assets/partner-schools/logo-unlv.webp",
+    "mono": "UNLV",
+    "lat": 36.11,
+    "lon": -115.14
+  },
+  {
+    "id": "university-of-nevada-reno",
+    "order": 5,
+    "name": "University of Nevada, Reno",
+    "vsa": "UNR VSA",
+    "city": "Reno, Nevada",
+    "url": "https://linktr.ee/UNRVietStudents",
+    "logo": "../assets/partner-schools/logo-unr.webp",
+    "mono": "UNR",
+    "lat": 39.54,
+    "lon": -119.81
+  },
+  {
+    "id": "university-of-utah",
+    "order": 6,
+    "name": "University of Utah",
+    "vsa": "VASA at the U",
+    "org": "VASA",
+    "city": "Salt Lake City, Utah",
+    "url": "https://vasauofu.weebly.com/",
+    "logo": "../assets/partner-schools/logo-utah.png",
+    "mono": "U",
+    "lat": 40.76,
+    "lon": -111.84
+  }
+]

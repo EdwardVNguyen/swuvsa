@@ -1,0 +1,63 @@
+[
+  {
+    "id": "summer-summit",
+    "order": 1,
+    "title": "SUMMER SUMMIT",
+    "description": "Summer Summit is a three-day and two-night leadership conference open to anyone 18 years and older, who are thinking of expanding their network and wanting to connect with Southwest UVSA.",
+    "editions": [
+      {
+        "year": 2018,
+        "image": "../assets/events/summer-summit-2018.webp",
+        "imageAlt": "Summer summit 2018"
+      },
+      {
+        "year": 2017,
+        "image": "../assets/events/summer-summit-2017.webp",
+        "imageAlt": "Summer summit 2017"
+      },
+      {
+        "year": 2016,
+        "image": "../assets/events/summer-summit-2016.webp",
+        "imageAlt": "Summer summit 2016"
+      },
+      {
+        "year": 2015,
+        "image": "../assets/events/summer-summit-2015.webp",
+        "imageAlt": "Summer summit 2015",
+        "video": "https://www.youtube.com/watch?v=MLNaMk5AbjM"
+      }
+    ]
+  },
+  {
+    "id": "apex",
+    "order": 2,
+    "title": "APEX",
+    "description": "Apex-4 is a three-day and two-night leadership conference open to anyone 18 years and older, who are thinking of expanding their network and wanting to connect with Southwest UVSA.",
+    "editions": [
+      {
+        "year": 2019,
+        "theme": "Journey to New Heights",
+        "image": "../assets/events/apex-2019.webp",
+        "imageAlt": "Apex 2019, Journey to New Heights"
+      },
+      {
+        "year": 2018,
+        "theme": "The Power of You",
+        "image": "../assets/events/apex-2018.webp",
+        "imageAlt": "Apex 2018, The Power of You"
+      },
+      {
+        "year": 2017,
+        "theme": "Igniting Our Embers",
+        "image": "../assets/events/apex-2017.webp",
+        "imageAlt": "Apex 2017, Igniting Our Embers"
+      },
+      {
+        "year": 2016,
+        "theme": "On the Rise",
+        "image": "../assets/events/apex-2016.webp",
+        "imageAlt": "Apex 2016, On the Rise"
+      }
+    ]
+  }
+]
