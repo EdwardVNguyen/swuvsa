@@ -21,6 +21,10 @@ Consult these guides before working on related tasks:
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
 
+## Factory
+
+Agents build this site autonomously as orchestrator, implementor and reviewer. Read `docs/agents/factory.md` before claiming an issue, opening or reviewing a PR, or merging.
+
 ## Agent skills
 
 ### Issue tracker
