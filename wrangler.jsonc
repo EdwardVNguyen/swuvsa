@@ -1,0 +1,40 @@
+// Cloudflare Worker config (ADR-0001): Astro builds static pages into ./dist,
+// served as Workers Static Assets; the Worker in api/ runs first only for /api/*.
+// Every binding later issues need is declared here so they only edit their own files.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "swuvsa-website",
+  "main": "api/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  },
+  "kv_namespaces": [
+    {
+      // Instagram token and cached feed. TODO(#18): real namespace id from #21.
+      "binding": "CACHE",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "ratelimits": [
+    {
+      // /api/contact: 3 submissions per minute per key (Workers allow only 10 s or 60 s periods).
+      "name": "CONTACT_RATE_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 3, "period": 60 }
+    }
+  ],
+  "triggers": {
+    // Weekly Instagram token refresh, Mondays 09:00 UTC.
+    "crons": ["0 9 * * 1"]
+  },
+  "vars": {
+    "CONTACT_TO": "eboard@swuvsa.org",
+    // TODO(#23): the verified sender address.
+    "CONTACT_FROM": "TODO-contact-from@example.com"
+  },
+  // Secrets (set with `wrangler secret put`, locally in .dev.vars): see .dev.vars.example.
+  "observability": { "enabled": true }
+}

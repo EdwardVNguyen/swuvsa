@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+  WRANGLER_HIDE_BANNER: "true"
+
+jobs:
+  # The ruleset on main requires a check named exactly `ci`.
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - run: npm run check
+
+      - run: npm test
+
+      - name: Build
+        id: build
+        run: npm run build
+
+      - name: Validate HTML
+        run: npm run validate:html
+
+      # axe on every route at 390 and 1366 px, plus every spec file under tests/.
+      - name: Playwright
+        run: npm run e2e
+
+      # Information for the reviewer, never a failure: runs even when earlier checks failed.
+      - name: Screenshots and reference diffs
+        id: screenshots
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run screenshots
+
+      - name: Upload screenshots
+        id: upload-screenshots
+        if: ${{ !cancelled() && steps.screenshots.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: test-results/screenshots/
+
+      - name: Link screenshots in the job summary
+        if: ${{ !cancelled() && steps.upload-screenshots.outcome == 'success' }}
+        env:
+          ARTIFACT_URL: ${{ steps.upload-screenshots.outputs.artifact-url }}
+        run: echo "Download the screenshots and heatmaps from $ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lighthouse CI
+        id: lighthouse
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run lhci
+
+      - name: Upload Lighthouse reports
+        if: ${{ !cancelled() && steps.lighthouse.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse
+          path: |
+            test-results/lighthouse/
+            .lighthouseci/
+          if-no-files-found: ignore
+
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright
+          path: test-results/playwright/
+          if-no-files-found: ignore

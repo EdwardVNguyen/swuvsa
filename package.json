@@ -7,11 +7,34 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:api": "node -e \"require('node:fs').mkdirSync('dist', { recursive: true })\" && wrangler dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check && tsc -p api",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "screenshots": "node tests/screenshots.ts",
+    "validate:html": "html-validate \"dist/**/*.html\"",
+    "lhci": "lhci autorun"
   },
   "dependencies": {
     "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "@lhci/cli": "^0.17.0",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "html-validate": "^11.28.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
   }
 }
