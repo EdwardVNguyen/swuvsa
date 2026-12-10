@@ -1,0 +1,50 @@
+[
+  {
+    "id": "angela-tran",
+    "order": 1,
+    "name": "Angela Tran",
+    "pronouns": "She/Her",
+    "role": "President",
+    "photo": "../assets/executive-board/angela-tran.webp",
+    "photoAlt": "Angela Tran",
+    "bio": [
+      "Angela’s VSA journey began in 2021 at UNAVSA’s online conference VE-2. From there, Angela has been involved with UVSA South through staffing both summit and camp. Angela has also staffed for U-18 as a hospitality committee member. Angela graduated from ASU with a B.S. in psychology, a minor in APA studies, and is a recent master’s graduate in Counseling Psychology."
+    ]
+  },
+  {
+    "id": "hieu-nguyen",
+    "order": 2,
+    "name": "Hieu Nguyen",
+    "pronouns": "He/Him",
+    "role": "External Vice President",
+    "photo": "../assets/executive-board/hieu-nguyen.webp",
+    "photoAlt": "Hieu Nguyen",
+    "bio": [
+      "Hieu is a current third-year medical student at the University of Colorado School of Medicine and an alum of Loyola University Chicago, from which he graduated with majors in biology and music. He joined his local VSA in 2017, attended his first UVSA-Midwest event in 2021, and subsequently his first UNAVSA event in 2023, holding roles such as chapter president, committee staff member, and workshop presenter along the way. His passion for uniting and serving the Vietnamese and greater AANHPI communities sparked his motivation to reignite SWUVSA, and he is excited to see what this region can achieve together."
+    ]
+  },
+  {
+    "id": "leon-huynh",
+    "order": 3,
+    "name": "Leon Huynh",
+    "pronouns": "He/Him",
+    "role": "Internal Vice President",
+    "photo": "../assets/executive-board/leon-huynh.webp",
+    "photoAlt": "Leon Huynh",
+    "bio": [
+      "Leon Huynh is a graduate student at Arizona State University, pursuing a master’s degree in Digital Audience Strategy after earning his bachelor’s in Healthcare Compliance and Regulations. Over the past two years, he has served on the Media and Marketing Committee for different UVSA events across UNAVSA, UVSA South, Mid-Atlantic UVSA, and NorCal UVSA. Through his experience with UVSA events and UNAVSA-18 in 2023, he quickly fell in love with the community. From the start, he immersed himself in media shooting, editing, and producing video content that redefined the standard for pre and post conference marketing. After traveling across the country to contribute to VSAs nationwide, he is returning to his home region with renewed passion to help revitalize SWUVSA and push the boundaries of what a regional VSA can achieve. Leon’s unwavering commitment, creativity, and love for the VSA community make him both excited and honored to contribute to SWUVSA’s growth and future."
+    ]
+  },
+  {
+    "id": "annika-miyata",
+    "order": 4,
+    "name": "Annika Miyata",
+    "pronouns": "She/Her",
+    "role": "Secretary",
+    "photo": "../assets/executive-board/annika-miyata.webp",
+    "photoAlt": "Annika Miyata",
+    "bio": [
+      "Annika Miyata is a senior at Arizona State University double-majoring in journalism and English. She has previously served as ASU VSA’s secretary and co-president. Her introduction to UVSA began at U-20, where she was fortunate enough to be selected as a Visionary Scholar. This experience inspired her to become further involved in VSA at a regional level, where she’s excited to create new connections and help build a thriving SWUVSA community."
+    ]
+  }
+]

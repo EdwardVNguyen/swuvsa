@@ -1,0 +1,20 @@
+[
+  {
+    "id": "mission",
+    "order": 1,
+    "title": "Mission",
+    "body": "Our mission is to cultivate leadership, foster cultural pride, and drive community engagement among our members, ensuring they are equipped to succeed academically and professionally while staying connected to their rich heritage."
+  },
+  {
+    "id": "our-members",
+    "order": 2,
+    "title": "Our Members",
+    "body": "Our organization stands as a beacon of inspiration, where students come together to share their experiences, support one another, and build lifelong connections. The passion, resilience, and dedication of our members drive us to continually innovate and expand our reach, creating a lasting impact on campuses and communities alike."
+  },
+  {
+    "id": "vision",
+    "order": 3,
+    "title": "Vision",
+    "body": "SWUVSA is more than just an organization; it is a thriving network of future leaders, change-makers, and advocates who are committed to making a positive difference in the world. We empower our members to take pride in their identity, strive for excellence, and contribute meaningfully to society."
+  }
+]

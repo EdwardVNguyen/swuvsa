@@ -1,0 +1,20 @@
+[
+  {
+    "id": "states",
+    "order": 1,
+    "value": 4,
+    "label": "STATES"
+  },
+  {
+    "id": "partner-schools",
+    "order": 2,
+    "value": 6,
+    "label": "PARTNER SCHOOLS"
+  },
+  {
+    "id": "region",
+    "order": 3,
+    "value": 1,
+    "label": "REGION"
+  }
+]
