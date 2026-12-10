@@ -3,8 +3,8 @@
 This site is built by a software factory: agents claim issues, implement them, review each other's PRs and merge with no human in the loop (ADR-0003). There are three roles. Read **Shared rules**, then the section for your role.
 
 - **Orchestrator**: one long-running session. Picks work, dispatches implementors and reviewers, merges, escalates.
-- **Implementor**: builds one issue in its own worktree and opens a PR.
-- **Reviewer**: a fresh agent, never the implementor, that judges one PR and posts the verdict.
+- **Implementor**: builds one issue in its own worktree with the mattpocock-skills `implement` skill, then opens a PR.
+- **Reviewer**: a fresh agent, never the implementor, that judges one PR with the `code-review` skill plus the visual check, and posts the verdict.
 
 ## Shared rules
 
@@ -52,8 +52,8 @@ Repeat until the stop condition in step 7 holds.
    ```
 
    Lowest issue number first.
-2. **Dispatch implementors** until 3 are running. Claim each issue first (`gh issue edit <n> --add-assignee @me`), create its worktree from `origin/main` on its branch, and hand the implementor the issue number and worktree path.
-3. **Dispatch a reviewer** for every PR whose `ci` check has finished and that has no verdict on its head commit. Use a fresh agent each round.
+2. **Dispatch implementors** until 3 are running. Claim each issue first (`gh issue edit <n> --add-assignee @me`), create its worktree from `origin/main` on its branch, and hand the implementor the issue number, the worktree path and the instruction to follow **Implementor** below.
+3. **Dispatch a reviewer** for every PR whose `ci` check has finished and that has no verdict on its head commit, with the PR number, its worktree path and the instruction to follow **Reviewer** below. Use a fresh agent each round.
 4. **Act on verdicts.** On `failure`, send the review back to the implementor for another round; after the third failed round, escalate. On `success`, queue the PR for merging.
 5. **Merge one PR at a time.** If the branch is behind `main`, rebase it in its worktree and `git push --force-with-lease` to the branch.
    - If the rebase was clean, post `agent-review` = `success` on the new head with the description `carried over from <old-sha> after clean rebase`.
@@ -67,9 +67,13 @@ Repeat until the stop condition in step 7 holds.
 
 ## Implementor
 
-1. Read the issue, every source it cites, `GLOSSARY.md` and the ADRs it touches. Use glossary terms in code, copy and commit messages.
-2. Build the issue inside its owned files, in the worktree you were given.
-3. Run every check that `.github/workflows/ci.yml` runs and get them all green locally. Compare your page with its reference screenshots at 1366 and 390 px, animations finished, until every difference is either fixed or on the issue's **Allowed differences** list.
+The mattpocock-skills **`implement`** skill drives the build: it fetches the issue, works test-first with `tdd` at the seams the issue's acceptance criteria name, typechecks and tests as it goes, reviews its own diff with `code-review`, and commits. It is marked `disable-model-invocation`, so the Skill tool refuses it: read `skills/engineering/implement/SKILL.md` in the plugin cache (`~/.claude/plugins/cache/claude-plugins-official/mattpocock-skills/<version>/`) and follow it, with the issue as the ticket and `origin/main` as the fixed point for its `code-review`.
+
+The factory adds these to it:
+
+1. Before you start, read every source the issue cites, `GLOSSARY.md` and the ADRs it touches. Use glossary terms in code, copy and commit messages.
+2. Work in the worktree you were given, inside the issue's owned files. End every commit message with `(#<n>)`, so `code-review` can find the issue.
+3. Before opening the PR, run every check that `.github/workflows/ci.yml` runs and get them all green locally. Compare your page with its reference screenshots at 1366 and 390 px, animations finished, until every difference is fixed or on the issue's **Allowed differences** list.
 4. Push the branch and open a PR whose body has these sections:
    - `Closes #<n>`
    - **Summary**: what was built, in a few lines.
@@ -81,18 +85,16 @@ Repeat until the stop condition in step 7 holds.
 
 You judge one PR at its current head commit. You never edit its code.
 
-1. Read the issue, the diff, the sources the issue cites and the CI results, including the screenshots and pixel-difference heatmaps against the reference images.
-2. Check each of these and note every failure with file and line or screenshot region:
-   - every acceptance criterion in the issue is met;
-   - the built page matches the reference screenshots at 1366 and 390 px in layout, spacing, type size and weight, color, copy and element order, except the issue's **Allowed differences**;
+1. In the PR's worktree, checked out at its head, run the **`code-review`** skill with `origin/main` as the fixed point. Its Spec axis reads the issue the commits reference; its Standards sources are `AGENTS.md`, `handoff/SPEC.md` §00, `docs/adr/`, `GLOSSARY.md` and this file.
+2. Check what `code-review` does not cover, and note every failure with file and line or screenshot region:
+   - the `ci` check is green;
+   - the built page matches the reference screenshots at 1366 and 390 px in layout, spacing, type size and weight, color, copy and element order, except the issue's **Allowed differences** (use the CI screenshots and pixel-difference heatmaps);
    - values come from the design files and the tokens in `src/styles/tokens.css`;
    - changes stay inside the owned files, or the **Outside owned files** entries are justified;
-   - the code reads like the surrounding code and uses glossary terms;
    - **Spec mismatches & TODOs** is complete and honest.
-3. Post the review as a PR comment (`gh pr review <pr> --comment --body ...`). GitHub does not let the shared account approve its own PR, so the verdict is the commit status:
+3. Decide the verdict. It is `failure` when any of these holds: a Spec finding of a missing, partial or wrong requirement; unjustified scope creep; a hard Standards violation; a visual difference outside **Allowed differences**; a failed check from step 2. Code smells the Standards axis labels as judgement calls go in the review as suggestions and never fail a PR on their own.
+4. Post the `code-review` report and your step 2 findings as one PR comment (`gh pr review <pr> --comment --body ...`). GitHub does not let the shared account approve its own PR, so the verdict is the commit status:
 
    ```sh
    gh api repos/{owner}/{repo}/statuses/<head-sha> -f context=agent-review -f state=<success|failure> -f description="round <k>: <approved|changes requested>"
    ```
-
-   Post `success` only when every check in step 2 passes.
