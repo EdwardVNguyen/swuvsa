@@ -31,22 +31,19 @@ const columns = [
       columns.map(({ label, links }) => (
         <nav aria-label={label}>
           <ul>
-            {links.map(({ href, label, external }) =>
-              external ? (
-                <li>
-                  <a class="glow" href={href} target="_blank" rel="noopener noreferrer">
-                    {label}
-                    <span class="visually-hidden"> (opens in a new tab)</span>
-                  </a>
-                </li>
-              ) : (
-                <li>
-                  <a class="glow" href={href}>
-                    {label}
-                  </a>
-                </li>
-              ),
-            )}
+            {links.map(({ href, label, external }) => (
+              <li>
+                <a
+                  class="glow"
+                  href={href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                >
+                  {label}
+                  {external && <span class="visually-hidden"> (opens in a new tab)</span>}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
       ))

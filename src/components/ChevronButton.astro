@@ -10,12 +10,12 @@ interface Props extends Omit<HTMLAttributes<"button">, "type" | "aria-label"> {
 }
 
 const { direction, label, class: className, ...attrs } = Astro.props;
-const path = direction === "prev" ? "M13 3L6 10L13 17" : "M7 3L14 10L7 17";
+const chevronPath = direction === "prev" ? "M13 3L6 10L13 17" : "M7 3L14 10L7 17";
 ---
 
 <button type="button" class:list={["chevron", className]} aria-label={label} {...attrs}>
   <svg aria-hidden="true" focusable="false" viewBox="0 0 20 20">
-    <path d={path} stroke="currentColor" stroke-width="2" fill="none"></path>
+    <path d={chevronPath} stroke="currentColor" stroke-width="2" fill="none"></path>
   </svg>
 </button>
 
