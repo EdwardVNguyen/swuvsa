@@ -5,6 +5,8 @@ import fixturePosts from "./fixtures/posts.json";
 const FIXTURE_POSTS = fixturePosts as Post[];
 
 const POST_COUNT = 9;
+// Ask for more than 9 so media skipped by toPost still leave 9 Posts.
+const MEDIA_LIMIT = 25;
 const POSTS_KEY = "posts";
 const TOKEN_KEY = "ig_token";
 const MEDIA_FIELDS = "id,media_type,media_url,thumbnail_url,permalink,timestamp";
@@ -37,11 +39,11 @@ function postsResponse(posts: Post[]): Response {
   return Response.json(posts, { headers: { "Cache-Control": "public, max-age=300" } });
 }
 
-/** A Post, or null when Instagram gave nothing to show. */
+/** A Post, or null when Instagram gave nothing to show or link to. */
 function toPost(media: InstagramMedia): Post | null {
   // Instagram omits media_url for videos with licensed audio; show the still frame instead.
   const mediaUrl = media.media_url ?? media.thumbnail_url;
-  if (!mediaUrl) return null;
+  if (!mediaUrl || !media.permalink || !media.timestamp) return null;
   return {
     id: media.id,
     mediaType: media.media_type,
@@ -57,8 +59,16 @@ function newestPosts(media: InstagramMedia[]): Post[] {
   return media
     .map(toPost)
     .filter((post) => post !== null)
-    .sort((a, b) => (a.timestamp < b.timestamp ? 1 : a.timestamp > b.timestamp ? -1 : 0))
+    .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
     .slice(0, POST_COUNT);
+}
+
+/** A Graph API URL carrying the token. Never log it. */
+function graphUrl(path: string, token: string, params: Record<string, string>): URL {
+  const url = new URL(`${GRAPH_ORIGIN}/${path}`);
+  for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value);
+  url.searchParams.set("access_token", token);
+  return url;
 }
 
 /** Only the error's type: a fetch error's message could hold the request URL, and so the token. */
@@ -68,10 +78,7 @@ function errorName(error: unknown): string {
 
 /** The 9 newest Posts from Instagram, or null when Instagram fails. Logs never include the URL: it holds the token. */
 async function fetchPosts(token: string, userId: string): Promise<Post[] | null> {
-  const url = new URL(`${GRAPH_ORIGIN}/${GRAPH_VERSION}/${userId}/media`);
-  url.searchParams.set("fields", MEDIA_FIELDS);
-  url.searchParams.set("limit", String(POST_COUNT));
-  url.searchParams.set("access_token", token);
+  const url = graphUrl(`${GRAPH_VERSION}/${userId}/media`, token, { fields: MEDIA_FIELDS, limit: String(MEDIA_LIMIT) });
   try {
     const response = await fetch(url);
     if (!response.ok) {
@@ -123,9 +130,7 @@ export async function refreshInstagramToken(env: Env): Promise<void> {
   const token = await currentToken(env);
   if (!token) return;
 
-  const url = new URL(`${GRAPH_ORIGIN}/refresh_access_token`);
-  url.searchParams.set("grant_type", "ig_refresh_token");
-  url.searchParams.set("access_token", token);
+  const url = graphUrl("refresh_access_token", token, { grant_type: "ig_refresh_token" });
   let response: Response;
   let body: { access_token?: unknown };
   try {

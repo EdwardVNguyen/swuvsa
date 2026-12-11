@@ -163,7 +163,7 @@ describe("GET /api/instagram with a token", () => {
 
   it("keeps the 9 newest Posts, newest first, and skips media with nothing to show", async () => {
     const media = [3, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => igMedia(n));
-    media.push(igMedia(0, { media_url: undefined }));
+    media.push(igMedia(0, { media_url: undefined }), igMedia(0, { permalink: undefined }), igMedia(0, { timestamp: undefined }));
     instagramReplies(Response.json({ data: media }));
 
     const posts: Post[] = await (await getPosts(configured)).json();
