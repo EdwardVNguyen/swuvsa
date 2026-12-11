@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://swuvsa-website.edwardnguyen568.workers.dev/sitemap-index.xml
