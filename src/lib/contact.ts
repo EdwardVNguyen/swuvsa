@@ -5,6 +5,14 @@ export const CONTACT_FIELDS = ["first", "last", "email", "subject", "message"] a
 
 export type ContactField = (typeof CONTACT_FIELDS)[number];
 
+/**
+ * Extra keys the Contact page sends alongside the fields. The honeypot is a visually hidden text
+ * field people leave empty (bots fill it); the token is the Turnstile widget's response, under the
+ * name Turnstile gives its own hidden input.
+ */
+export const CONTACT_HONEYPOT = "website";
+export const CONTACT_TURNSTILE_TOKEN = "cf-turnstile-response";
+
 /** The JSON body of POST /api/contact. */
 export type ContactRequest = Record<ContactField, string>;
 
