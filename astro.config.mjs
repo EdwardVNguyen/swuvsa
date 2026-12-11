@@ -1,4 +1,5 @@
 // @ts-check
+import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
@@ -9,6 +10,8 @@ export default defineConfig({
   // with no trailing-slash redirect from Workers Static Assets.
   build: { format: 'file' },
   trailingSlash: 'never',
+  // Lists every built page except the 404 page (it is served for unknown URLs, not a route).
+  integrations: [sitemap({ filter: (page) => !/\/404\/?$/.test(page) })],
   prefetch: { defaultStrategy: 'hover' },
   // ADR-0002: self-hosted at build time, latin + vietnamese only, only the weights and
   // styles the design files use. tokens.css maps these to --font-display / --font-body.

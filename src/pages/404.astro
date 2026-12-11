@@ -1,11 +1,50 @@
 ---
-// Stub (#2): filled by #17.
+// The page Workers Static Assets serves, with status 404, for any URL that is not a file
+// in dist/ (wrangler.jsonc `not_found_handling: "404-page"`). No canonical link: it has no URL
+// of its own. Not noindex either: Lighthouse's SEO score counts a noindex page as uncrawlable.
+// TODO(review): all copy here is proposed, not from the design.
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
   title="Page not found"
-  description="The page you were looking for does not exist."
+  description="The page you were looking for does not exist. Head back to the SWUVSA homepage."
+  canonical={false}
 >
-  <h1 class="container">Page not found</h1>
+  <section class="not-found container" aria-labelledby="page-title">
+    <h1 id="page-title">Page not found</h1>
+    <p>We couldn't find the page you were looking for. It may have moved, or the address may be mistyped.</p>
+    <a class="button" href="/">Back to the homepage</a>
+  </section>
 </BaseLayout>
+
+<style>
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    min-height: 60vh;
+    padding-block: 4rem;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-row);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 0;
+    max-width: 36ch;
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    color: var(--text-soft);
+  }
+</style>

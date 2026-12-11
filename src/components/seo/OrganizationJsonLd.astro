@@ -1,0 +1,13 @@
+---
+// SWUVSA as a schema.org NGO, for the homepage only (issue #17).
+import { getImage } from "astro:assets";
+import headerLogo from "../../assets/brand/header-logo.webp";
+import { organizationJsonLd, serializeJsonLd } from "./organization.ts";
+
+const logo = await getImage({ src: headerLogo, format: "png", width: 700 });
+const json = serializeJsonLd(
+  organizationJsonLd({ site: Astro.site!.href, logo: new URL(logo.src, Astro.site).href }),
+);
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

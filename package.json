@@ -19,6 +19,7 @@
     "lhci": "lhci autorun"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.4.14"
   },
   "devDependencies": {
