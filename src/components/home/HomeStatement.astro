@@ -7,13 +7,11 @@
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import mountain from "../../assets/home/intro-mountain.svg";
+import TypedWord from "./statement/TypedWord.astro";
 
 const STATEMENT = "SOUTH WEST IS THE BEST.";
 
-// Characters are typed in order across the words; caret k stands just before character k.
-let next = 0;
-const words = STATEMENT.split(" ").map((word) => [...word].map((char) => ({ char, first: next++ === 0 })));
-const [south, west, ...rest] = words;
+const [south, west, ...isTheBest] = STATEMENT.split(" ");
 
 const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a, b) => a.order - b.order);
 ---
@@ -21,35 +19,19 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
 <section class="statement" aria-labelledby="statement-heading">
   <div class="frame">
     <div class="layout" data-statement>
-      <div class="line line-top" aria-hidden="true"></div>
+      <div class="line line-top" aria-hidden="true" data-line-top></div>
       <div class="ball" aria-hidden="true" data-ball></div>
 
       <h1 id="statement-heading" class="heading">
         <span class="visually-hidden">{STATEMENT}</span>
-        <span class="word word-1" aria-hidden="true">
-          {south!.map(({ char, first }) => <span class:list={["caret", { "is-current": first }]} /><span class="char">{char}</span>)}
-        </span>
-        <span class="word word-2" aria-hidden="true">
-          {west!.map(({ char }) => <span class="caret" /><span class="char">{char}</span>)}
-        </span>
-        <span class="rest" aria-hidden="true">
-          {
-            rest.map((word, i) => (
-              <span class={`word word-${i + 3}`}>
-                {word.map(({ char }) => (
-                  <>
-                    <span class="caret" />
-                    <span class="char">{char}</span>
-                  </>
-                ))}
-                {i === rest.length - 1 && <span class="caret caret-end" />}
-              </span>
-            ))
-          }
+        <TypedWord word={south!} class="word word-1" first hidden />
+        <TypedWord word={west!} class="word word-2" hidden />
+        <span class="is-the-best" aria-hidden="true">
+          {isTheBest.map((word, i) => <TypedWord word={word} class={`word word-${i + 3}`} last={i === isTheBest.length - 1} />)}
         </span>
       </h1>
 
-      <div class="line line-mid" aria-hidden="true"></div>
+      <div class="line line-mid" aria-hidden="true" data-line-mid></div>
       <div class="legal">
         <p class="legal-copyright">© SWUVSA 2026</p>
         <p class="legal-status">501(c)(3) Nonprofit</p>
@@ -115,14 +97,15 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
 
   .layout {
     /* Mobile (SPEC §06, under 48em) */
-    --fs-statement: calc(1rem + 4.9cqw); /* 9% of the frame at 390 px: 35px */
-    --fs-numeral: calc(1rem + 27.9cqw); /* 32% at 390 px: 125px */
-    --fs-label: calc(1rem + 2.3cqw); /* 6.4% at 390 px: 25px */
+    --fs-statement: clamp(1.5rem, 1rem + 4.9cqw, 2.75rem); /* 9% of the frame at 390 px: 35px */
+    --fs-numeral: clamp(4rem, 1rem + 27.9cqw, 10.75rem); /* 32% at 390 px: 125px */
+    --fs-label: clamp(1.125rem, 1rem + 2.3cqw, 1.875rem); /* 6.4% at 390 px: 25px */
     --south-top: 8cqw;
     --ball: 1.2188rem; /* 19.5px */
     /* SOUTH never comes closer to the line than the ball's edge, plus a little air */
     --ball-clearance: calc(var(--ball) / 2 + 0.25rem);
     --rise: 4cqw;
+    --ball-fade: 30; /* px of scroll; read by statement.ts */
     --stat-glow: 0 0 11.7px rgb(255 255 255 / 55%), 0 0 32.8px rgb(255 255 255 / 28%);
 
     position: relative; /* offsetParent for the measurements in statement.ts */
@@ -130,7 +113,7 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
     /* The line sits at 40% (31.4% on desktop). The column right of it never gets narrower than
        SOUTH: with large text the columns on the left give way and the line moves left. */
     grid-template-columns:
-      minmax(0, 28fr) [is-start] minmax(0, 12fr) [line] 1px minmax(var(--ball-clearance), 4fr)
+      minmax(0, 28fr) [is-start] minmax(0, 12fr) [line] var(--hairline) minmax(var(--ball-clearance), 4fr)
       [south-start] minmax(max-content, 56fr);
     padding-bottom: 14.2cqw;
   }
@@ -182,46 +165,46 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
     line-height: 1.05;
   }
 
-  .word {
+  .heading :global(.word) {
     display: block;
     white-space: pre;
   }
 
-  .word-1 {
+  .heading :global(.word-1) {
     grid-row: 1;
     grid-column: south-start;
     margin-top: var(--south-top);
     letter-spacing: 0.4em;
   }
 
-  .word-2 {
+  .heading :global(.word-2) {
     grid-row: 2;
     grid-column: south-start;
     margin-top: 0.55cqw;
     letter-spacing: 0.25em;
   }
 
-  .rest {
+  .is-the-best {
     grid-row: 3;
     grid-column: is-start / -1;
     contain: inline-size;
     margin-top: 4.55cqw;
   }
 
-  .word-3 {
+  .heading :global(.word-3) {
     letter-spacing: 0.4em;
   }
 
-  .word-4 {
+  .heading :global(.word-4) {
     letter-spacing: 0.22em;
   }
 
-  .word-5 {
+  .heading :global(.word-5) {
     letter-spacing: 0.15em;
   }
 
   /* The caret: 0.07em wide, 0.8em tall, taking no room so the letters never move */
-  .caret {
+  .heading :global(.caret) {
     display: inline-block;
     width: 0.07em;
     height: 0.8em;
@@ -231,7 +214,7 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
     opacity: 0;
   }
 
-  .caret-end {
+  .heading :global(.caret-end) {
     opacity: 1;
   }
 
@@ -242,8 +225,8 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 0.6cqw;
-    margin: 7.65cqw 3cqw 0;
+    gap: 0.15rem;
+    margin: 7.65cqw max(3cqw, var(--ball) / 2 + 1px) 0 3cqw;
     font-weight: 700;
     line-height: 1.4;
     text-align: right;
@@ -253,11 +236,11 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
   }
 
   .legal-copyright {
-    font-size: calc(0.5rem + 1.35cqw); /* 3.4% at 390 px: 13.3px */
+    font-size: clamp(0.75rem, 0.5rem + 1.35cqw, 1rem); /* 3.4% at 390 px: 13.3px */
   }
 
   .legal-status {
-    font-size: calc(0.5rem + 1.03cqw); /* 3.08% at 390 px: 12px */
+    font-size: clamp(0.6875rem, 0.5rem + 1.03cqw, 0.875rem); /* 3.08% at 390 px: 12px */
   }
 
   .mountain {
@@ -281,7 +264,7 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12cqw;
+    gap: 2.9375rem; /* 47px between rows (SPEC §06) */
     margin-top: 13cqw;
     font-weight: 700;
   }
@@ -289,7 +272,7 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
   .stat {
     display: flex;
     align-items: flex-start;
-    gap: 3.6cqw;
+    gap: 0.875rem; /* 14px from numeral to label (SPEC §06) */
   }
 
   .numeral {
@@ -331,44 +314,46 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
     }
 
     .layout {
-      /* SPEC §02 Display, Stat numeral and Stat label, against the 1366 px frame */
+      /* SPEC §02 Display, Stat numeral and Stat label. The vw of the tokens becomes cqw of the
+         frame: past 1366 px the frame stops growing, and so must the type set against it. */
       --fs-statement: clamp(2.75rem, 1rem + 6.22cqw, 6.3125rem);
       --fs-numeral: clamp(9.375rem, 1rem + 27.45cqw, 24.4375rem);
       --fs-label: clamp(1.375rem, 1rem + 2.2cqw, 2.875rem);
       --south-top: 5.64cqw;
       --ball: 1.7937rem; /* 28.7px */
       --rise: 3cqw;
+      --ball-fade: 60;
       --stat-glow: 0 0 30px rgb(255 255 255 / 55%), 0 0 82px rgb(255 255 255 / 28%);
 
       /* 48em to 80em: the stagger between SOUTH WEST and IS THE BEST halves (SPEC §06) */
       grid-template-columns:
-        minmax(0, 27.75fr) [is-start] minmax(0, 3.65fr) [line] 1px minmax(var(--ball-clearance), 2.5fr)
+        minmax(0, 27.75fr) [is-start] minmax(0, 3.65fr) [line] var(--hairline) minmax(var(--ball-clearance), 2.5fr)
         [south-start] minmax(max-content, 66.1fr);
       padding-bottom: 0;
     }
 
-    .word-1 {
+    .heading :global(.word-1) {
       letter-spacing: 0.637em;
     }
 
-    .word-2 {
+    .heading :global(.word-2) {
       margin-top: 0.57cqw;
       letter-spacing: 0.396em;
     }
 
-    .rest {
+    .is-the-best {
       margin-top: 3.05cqw;
     }
 
-    .word-3 {
+    .heading :global(.word-3) {
       letter-spacing: 0.637em;
     }
 
-    .word-4 {
+    .heading :global(.word-4) {
       letter-spacing: 0.345em;
     }
 
-    .word-5 {
+    .heading :global(.word-5) {
       letter-spacing: 0.242em;
     }
 
@@ -387,8 +372,8 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
     }
 
     .legal {
-      gap: 0.4cqw;
-      margin: 7.79cqw 3.4cqw 0 3.8cqw;
+      gap: 0.35rem;
+      margin: 7.79cqw max(3.4cqw, var(--ball) / 2 + 1px) 0 3.8cqw;
       text-shadow:
         0 0 16.4px rgb(255 255 255 / 55%),
         0 0 41px rgb(255 255 255 / 28%);
@@ -429,7 +414,7 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
     .stat {
       grid-area: 1 / 1;
       justify-self: start;
-      gap: 1.6cqw;
+      gap: 1.375rem; /* 22px from numeral to label (SPEC §07) */
       white-space: nowrap;
     }
 
@@ -453,7 +438,8 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
 
     .stat-label {
       inline-size: auto;
-      margin-top: calc(0.262 * var(--fs-numeral));
+      /* STATES sits just below the end of the middle line: low enough to clear the ball there */
+      margin-top: max(0.262 * var(--fs-numeral), 0.227 * var(--fs-numeral) + var(--ball) / 2);
       line-height: 1.4;
     }
 
@@ -469,22 +455,22 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
   @media (min-width: 80em) {
     .layout {
       grid-template-columns:
-        minmax(0, 21.6fr) [is-start] minmax(0, 9.8fr) [line] 1px minmax(var(--ball-clearance), 2.5fr)
+        minmax(0, 21.6fr) [is-start] minmax(0, 9.8fr) [line] var(--hairline) minmax(var(--ball-clearance), 2.5fr)
         [south-start] minmax(max-content, 66.1fr);
     }
   }
 
   /* The animation's starting state, only when statement.ts is going to play it */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .char:not(.is-typed) {
+    .heading :global(.char:not(.is-typed)) {
       opacity: 0;
     }
 
-    .caret-end:not(.is-current) {
+    .heading :global(.caret-end:not(.is-current)) {
       opacity: 0;
     }
 
-    .caret.is-current {
+    .heading :global(.caret.is-current) {
       opacity: 1;
       animation: blink 1s steps(1) infinite;
     }
@@ -504,13 +490,11 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
   }
 
   @keyframes blink {
-    0%,
-    50% {
+    0% {
       opacity: 1;
     }
 
-    50.01%,
-    100% {
+    50% {
       opacity: 0;
     }
   }

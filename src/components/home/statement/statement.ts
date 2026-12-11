@@ -4,15 +4,12 @@
 import { STAT_MS, STAT_STAGGER_MS, TYPE_MS, ballFrame, shouldRevealStats, shouldStartTyping, statFrame, typedCount } from "./motion.ts";
 import type { BallTrack } from "./motion.ts";
 
-/** At 48em and up the ball fades over 60 px; on mobile over 30 px. */
-const WIDE = "(min-width: 48em)";
-
 export function initStatement(layout: HTMLElement): void {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const ball = layout.querySelector<HTMLElement>("[data-ball]")!;
-  const lineTop = layout.querySelector<HTMLElement>(".line-top")!;
-  const lineMid = layout.querySelector<HTMLElement>(".line-mid")!;
+  const lineTop = layout.querySelector<HTMLElement>("[data-line-top]")!;
+  const lineMid = layout.querySelector<HTMLElement>("[data-line-mid]")!;
   const statsList = layout.querySelector<HTMLElement>("[data-stats]")!;
   const chars = [...layout.querySelectorAll<HTMLElement>(".char")];
   const carets = [...layout.querySelectorAll<HTMLElement>(".caret")];
@@ -25,7 +22,8 @@ export function initStatement(layout: HTMLElement): void {
       topLineEnd: lineTop.offsetTop + lineTop.offsetHeight,
       midLineStart: lineMid.offsetTop,
       midLineEnd: lineMid.offsetTop + lineMid.offsetHeight,
-      fade: matchMedia(WIDE).matches ? 60 : 30,
+      // 60 px on desktop, 30 px on mobile: set beside the breakpoints in HomeStatement.astro.
+      fade: Number(getComputedStyle(layout).getPropertyValue("--ball-fade")),
     };
   };
 

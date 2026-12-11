@@ -163,6 +163,35 @@ for (const [name, setup] of [
   });
 }
 
+test("at a 24 px default font the moving ball never touches the text", async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 24 } });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const height = await page.evaluate(() => document.querySelector(".statement")!.getBoundingClientRect().height);
+  const problems: string[] = [];
+  for (let y = 0; y <= height; y += 40) {
+    await page.evaluate((y) => window.scrollTo(0, y), y);
+    await page.waitForTimeout(50);
+    const hits = await page.evaluate(() => {
+      const ball = document.querySelector<HTMLElement>(".ball")!;
+      if (Number(getComputedStyle(ball).opacity) === 0) return [];
+      const b = ball.getBoundingClientRect();
+      return [...document.querySelectorAll(".heading .word, .legal p, .mountain img, .stat-label .lit")]
+        .filter((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const t = el.tagName === "IMG" ? el.getBoundingClientRect() : range.getBoundingClientRect();
+          const r = el.getBoundingClientRect();
+          return b.left < t.right && t.left < b.right && b.top < r.bottom && r.top < b.bottom;
+        })
+        .map((el) => el.textContent || el.tagName);
+    });
+    problems.push(...hits.map((hit) => `at scroll ${y}: ball over ${hit}`));
+  }
+  expect(problems).toEqual([]);
+});
+
 /** Runs in the page: lists every pair of statement parts whose drawn areas overlap. */
 function findOverlaps(): string[] {
   type Box = { name: string; left: number; right: number; top: number; bottom: number };

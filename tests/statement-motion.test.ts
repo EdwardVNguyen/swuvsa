@@ -10,14 +10,14 @@ import {
 } from "../src/components/home/statement/motion.ts";
 
 describe("typedCount", () => {
-  it("types the 19 characters linearly over 2.5 s", () => {
-    expect(typedCount(0)).toBe(0);
-    expect(typedCount(131)).toBe(0); // the first character lands just after 2500 / 19 ≈ 131.6 ms
-    expect(typedCount(132)).toBe(1);
-    expect(typedCount(1250)).toBe(9); // half way: SOUTH and WEST
-    expect(typedCount(2497)).toBe(18);
-    expect(typedCount(2498)).toBe(19); // the design rounds the last 0.1% up
-    expect(typedCount(10_000)).toBe(19);
+  it("types the 19 characters of SOUTH WEST IS THE BEST. linearly over 2.5 s", () => {
+    expect(typedCount(0, 19)).toBe(0);
+    expect(typedCount(131, 19)).toBe(0); // the first character lands just after 2500 / 19 ≈ 131.6 ms
+    expect(typedCount(132, 19)).toBe(1);
+    expect(typedCount(1250, 19)).toBe(9); // half way: SOUTH and WEST
+    expect(typedCount(2497, 19)).toBe(18);
+    expect(typedCount(2498, 19)).toBe(19); // the design rounds the last 0.1% up
+    expect(typedCount(10_000, 19)).toBe(19);
   });
 });
 

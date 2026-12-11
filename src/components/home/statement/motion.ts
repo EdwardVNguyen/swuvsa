@@ -3,14 +3,12 @@
 
 /** The typing plays once over 2.5 s (`TYPE_MS`). */
 export const TYPE_MS = 2500;
-/** SOUTH, WEST, IS, THE, BEST.: 19 characters. */
-export const TYPED_CHARACTERS = 19;
 /** Stats reveal: each stat starts 350 ms after the one before and takes 900 ms. */
 export const STAT_STAGGER_MS = 350;
 export const STAT_MS = 900;
 
-/** How many characters are typed `elapsed` ms after typing started. */
-export function typedCount(elapsed: number, total: number = TYPED_CHARACTERS): number {
+/** How many of the statement's `total` characters are typed `elapsed` ms after typing started. */
+export function typedCount(elapsed: number, total: number): number {
   const progress = Math.min(1, Math.max(0, elapsed / TYPE_MS));
   // As in the design: the last 0.1% counts as done.
   return progress >= 0.999 ? total : Math.floor(total * progress);
