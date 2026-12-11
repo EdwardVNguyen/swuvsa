@@ -1,11 +1,144 @@
 ---
-// Stub (#2): filled by #10.
+// Partner Schools page (SPEC §05; PartnerSchools.dc.html): the banner, the generated
+// summary sentence and the grid of Partner Schools, built from the collection.
+import { Picture } from "astro:assets";
+import { getCollection } from "astro:content";
+import SchoolCard from "../components/partner-schools/SchoolCard.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import banner from "../assets/partner-schools/banner.webp";
+import { schoolSummary } from "../lib/schools";
+
+const schools = (await getCollection("partnerSchools")).sort((a, b) => a.data.order - b.data.order);
+const summary = schoolSummary(schools.map((s) => s.data));
 ---
 
+<!-- TODO(review): title and meta description are proposed copy, not from the design -->
 <BaseLayout
   title="Partner Schools"
   description="SWUVSA is made up of six partner schools: two from Arizona, two from Nevada, one from Colorado, and one from Utah."
 >
-  <h1 class="container">PARTNER SCHOOLS</h1>
+  <section class="banner">
+    <Picture
+      src={banner}
+      alt="SWUVSA members smiling together outdoors in the snow"
+      formats={["avif", "webp"]}
+      widths={[480, 768, 1280, 1920, 2560]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="photo"
+    />
+    <div class="overlay" aria-hidden="true"></div>
+    <h1>PARTNER SCHOOLS</h1>
+  </section>
+
+  <section class="schools" aria-labelledby="all-schools">
+    <div class="inner">
+      <p id="all-schools" class="summary">{summary}</p>
+      <ul class="grid">
+        {
+          schools.map((s) => (
+            <li>
+              <SchoolCard school={s.data} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  /* Banner: the photo runs to the window edge under a 55% ink overlay (SPEC §00.7) */
+  .banner {
+    position: relative;
+    height: 15rem;
+    overflow: hidden;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .banner :global(.photo) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 40%;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgb(17 21 22 / 55%);
+  }
+
+  h1 {
+    position: relative;
+    margin: 0;
+    padding: 0 1.5rem;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1.1;
+    font-weight: 400; /* the design's 300 renders at Playfair 400 (SPEC §02) */
+    letter-spacing: 0.24em;
+    color: var(--white);
+    text-shadow: 0 2px 18px rgb(0 0 0 / 45%);
+  }
+
+  .schools {
+    background: var(--charcoal);
+    padding: 3rem var(--margin-x) 4rem;
+  }
+
+  .summary {
+    margin: 0 auto 2rem;
+    max-width: 52ch;
+    text-align: center;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--text-soft);
+  }
+
+  .grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1.25rem;
+  }
+
+  @media (min-width: 48em) {
+    .banner {
+      height: min(30vw, 25.625rem); /* 410 px at 1366 */
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.6vw, 3.925rem);
+      letter-spacing: 0.32em;
+    }
+
+    .schools {
+      padding: min(7vw, 5.975rem) 8vw min(9vw, 7.675rem);
+    }
+
+    .inner {
+      max-width: 71.75rem; /* 1148 px: 1366 minus 8% each side */
+      margin-inline: auto;
+    }
+
+    .summary {
+      margin-bottom: min(5vw, 4.275rem);
+      font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+    }
+
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: min(5vw, 4.275rem) min(4vw, 3.42rem);
+    }
+  }
+</style>
