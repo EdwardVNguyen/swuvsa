@@ -41,11 +41,12 @@ export function initHeader(header: HTMLElement): void {
   });
 
   // Button and menu share one hover area: the menu is inside the <li>, joined by its padding.
+  // Touch has no hover: a tap is a click, which pins the menu.
   dropdown.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "mouse" && !isCompact() && !isDropdownOpen()) setDropdown(true);
+    if (event.pointerType !== "touch" && !isCompact() && !isDropdownOpen()) setDropdown(true);
   });
   dropdown.addEventListener("pointerleave", (event) => {
-    if (event.pointerType === "mouse" && !isCompact() && isDropdownOpen() && !pinned) setDropdown(false);
+    if (event.pointerType !== "touch" && !isCompact() && isDropdownOpen() && !pinned) setDropdown(false);
   });
 
   document.addEventListener("pointerdown", (event) => {
@@ -79,11 +80,16 @@ export function initHeader(header: HTMLElement): void {
 
   menuButton.addEventListener("click", () => (isMenuOpen() ? closeMenu() : openMenu()));
 
-  // Choosing any link closes the menu (and, on desktop, the Resources menu).
+  // Choosing any link closes the menu and returns focus to the menu button (and, on desktop,
+  // closes the Resources menu).
   panel.addEventListener("click", (event) => {
     if (!(event.target instanceof Element) || !event.target.closest("a")) return;
-    if (isMenuOpen()) closeMenu();
-    else setDropdown(false);
+    if (isMenuOpen()) {
+      closeMenu();
+      // After the link's own navigation: a same-page link such as /#about has scrolled to its
+      // section and moved the focus start point there; keep that scroll.
+      requestAnimationFrame(() => menuButton.focus({ preventScroll: true }));
+    } else setDropdown(false);
   });
 
   /** The menu button and every link or button in the open panel that can take focus. */

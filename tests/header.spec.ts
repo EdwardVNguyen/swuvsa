@@ -2,10 +2,9 @@
 // menu and the compact mobile menu, with pointer and keyboard, plus reduced motion.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { constitutionUrl } from "../src/lib/site.ts";
 
-const constitutionUrl =
-  "https://docs.google.com/document/d/161rxxLj5513rF7U3Jo0xS7XygnofwD1KWAtKaIt1z3k/edit?usp=sharing";
-
+/** The desktop header applies from 48em: 768 px at the default 16 px font. */
 const isDesktop = (page: Page) => page.viewportSize()!.width >= 768;
 const nav = (page: Page) => page.getByRole("banner").getByRole("navigation", { name: "Main", exact: true });
 const resources = (page: Page) => nav(page).getByRole("button", { name: "Resources" });
@@ -283,7 +282,8 @@ test.describe("mobile menu", () => {
     await expect(resources(page)).toHaveAttribute("aria-controls", "menu-resources");
     await expect(resourcesMenu(page)).toBeHidden();
     const contactY = async () => (await nav(page).getByRole("link", { name: "Contact" }).boundingBox())!.y;
-    // Contact is the fourth 4rem row once the panel has slid in.
+    // Once the panel has slid in, Contact is the fourth row: 72 px header, 1 px panel border,
+    // 8 px list padding, then three 64 px rows.
     await expect.poll(contactY).toBeCloseTo(72 + 1 + 8 + 3 * 64, 0);
     const before = await contactY();
     await resources(page).click();
@@ -328,10 +328,12 @@ test.describe("mobile menu", () => {
     await expect(nav(page).getByRole("link", { name: "CPP" })).toBeFocused();
   });
 
-  test("choosing a link closes the menu", async ({ page }) => {
+  test("choosing a link closes the menu and returns focus to the button", async ({ page }) => {
     await menuButton(page).click();
     await nav(page).getByRole("link", { name: "About" }).click();
     await expectMenuOpen(page, false);
+    await expect(menuButton(page)).toBeFocused();
+    await expect(page.locator("#about")).toBeInViewport();
     expect(await scrollLocked(page)).toBe("visible");
 
     await menuButton(page).click();
@@ -348,6 +350,48 @@ test("no axe violations with every menu open", async ({ page }) => {
   await expect(resourcesMenu(page)).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).include(".site-header").analyze();
   expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+});
+
+test.describe("mobile menu, keyboard only", () => {
+  test.beforeEach(async ({ page }) => {
+    test.skip(isDesktop(page), "mobile only");
+    await page.goto("/");
+  });
+
+  test("Enter on the X closes the menu", async ({ page }) => {
+    await menuButton(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Enter");
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#mobile-menu")).toBeHidden();
+    await expect(menuButton(page)).toBeFocused();
+  });
+
+  test("Enter on a link closes the menu and returns focus to the button", async ({ page }) => {
+    await menuButton(page).focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(nav(page).getByRole("link", { name: "About" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(menuButton(page)).toBeFocused();
+  });
+
+  test("Space expands Resources and Enter on one of its links closes the menu", async ({ page }) => {
+    await menuButton(page).focus();
+    await page.keyboard.press("Enter");
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+    await expect(resources(page)).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(resources(page)).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Tab");
+    await expect(nav(page).getByRole("link", { name: "Partner Schools" })).toBeFocused();
+    await holdNavigation(page);
+    await page.keyboard.press("Enter");
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(menuButton(page)).toBeFocused();
+  });
 });
 
 test.describe("reduced motion", () => {
@@ -390,11 +434,20 @@ test.describe("large text", () => {
   });
 });
 
-/** Either the menu button shows and opens the menu, or every link sits right of the logo. */
+/**
+ * Either the menu button shows and its menu works from the keyboard (open, reach Contact, Esc),
+ * or every link sits right of the logo.
+ */
 async function expectUsableNav(page: Page): Promise<void> {
   if (await menuButton(page).isVisible()) {
-    await menuButton(page).click();
-    await expect(nav(page).getByRole("link", { name: "Contact" })).toBeInViewport();
+    await menuButton(page).focus();
+    await page.keyboard.press("Enter");
+    const contact = nav(page).getByRole("link", { name: "Contact" });
+    for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+    await expect(contact).toBeFocused();
+    await expect(contact).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(menuButton(page)).toBeFocused();
     return;
   }
   const logo = (await page.getByRole("link", { name: "Southwest UVSA home" }).boundingBox())!;
