@@ -1,5 +1,298 @@
 ---
-// Stub (#2): filled by #8 (About section and accordion). The nav's About link targets #about.
+// The homepage About section (SPEC §04 row 4, §05 Accordion row, §06 Accordion rows), the target
+// of the nav's About link: "Xin Chào. Hello." with the intro paragraph and the group photo, then
+// the Mission / Our Members / Vision rows from the homeAccordion collection. Each row's title is a
+// button in an h3 that opens its panel; only one is open at a time (about/accordion.ts).
+//
+// Horizontal values follow Homepage.dc.html, which sizes the section in cqw of the content column
+// capped at 1366 px; type uses the §02 tokens.
+import { Picture } from "astro:assets";
+import { getCollection } from "astro:content";
+import aboutGroup from "../../assets/home/about-group.jpg";
+
+const rows = (await getCollection("homeAccordion")).sort((a, b) => a.data.order - b.data.order);
+const panelId = (id: string) => `about-${id}`;
+const buttonId = (id: string) => `about-${id}-button`;
 ---
 
-<section id="about" aria-label="About"></section>
+<section id="about" class="about" aria-labelledby="about-heading">
+  <div class="cap">
+    <div class="intro">
+      <div class="text">
+        <h2 id="about-heading" class="greeting">
+          <span lang="vi">Xin Chào</span>.<br />
+          Hello.
+        </h2>
+        <p class="lead">
+          The Southwest Union of Vietnamese Student Associations, also known as SWUVSA, is a 501(c)(3)
+          non-profit organization committed to empowering and supporting Vietnamese-American student
+          organizations throughout Colorado, Nevada, Arizona, New Mexico and Utah.
+        </p>
+      </div>
+      <Picture
+        src={aboutGroup}
+        class="photo"
+        alt="SWUVSA members posing together in front of a red curtain"
+        formats={["avif", "webp"]}
+        widths={[342, 406]}
+        sizes="(min-width: 85.375rem) 38rem, (min-width: 48em) 44.5vw, calc(100vw - 3rem)"
+      />
+    </div>
+  </div>
+
+  <div class="rows" data-accordion>
+    {
+      rows.map((row, i) => (
+        <div class="row" data-tone={i % 2 === 0 ? "ink" : "slate"}>
+          <div class="cap">
+            <h3 class="row-heading">
+              <button
+                type="button"
+                class="row-button"
+                id={buttonId(row.id)}
+                aria-expanded="false"
+                aria-controls={panelId(row.id)}
+              >
+                <svg class="icon" aria-hidden="true" viewBox="0 0 47 47">
+                  <path d="M23.5 0V47M0 23.5H47" />
+                </svg>
+                <span>{row.data.title}</span>
+              </button>
+            </h3>
+            <section class="panel" id={panelId(row.id)} aria-labelledby={buttonId(row.id)}>
+              <div class="panel-clip">
+                <p>{row.data.body}</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import { initAccordion } from "./about/accordion.ts";
+
+  const rows = document.querySelector<HTMLElement>("#about [data-accordion]");
+  if (rows) initAccordion(rows);
+</script>
+
+<style>
+  .about {
+    /* Left edge of the text, the photo and the row buttons: 52.5 px at 1366 (SPEC §03) */
+    --about-x: var(--margin-x);
+    /* The plus icon and its gap to the row title (SPEC §03, §06) */
+    --icon: 1.75rem;
+    --icon-gap: 1rem;
+
+    background: var(--slate);
+  }
+
+  /* Content column, capped at the 1366 px design width; cqw below are of this width. */
+  .cap {
+    max-width: 85.375rem;
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+
+  /* --- Intro ------------------------------------------------------------------------------- */
+
+  .intro,
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .intro {
+    padding: 3.5rem var(--margin-x);
+  }
+
+  .greeting {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.006em;
+  }
+
+  .lead {
+    font-size: var(--fs-body);
+    font-weight: 700;
+    line-height: 1.64;
+    letter-spacing: 0.003em;
+  }
+
+  .intro :global(.photo) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 406 / 292;
+    object-fit: cover;
+  }
+
+  /* --- Rows -------------------------------------------------------------------------------- */
+
+  .row[data-tone="ink"] {
+    background: var(--ink);
+  }
+
+  .row[data-tone="slate"] {
+    background: var(--slate);
+  }
+
+  .row-heading {
+    font-size: var(--fs-row);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .row-button {
+    display: flex;
+    align-items: center;
+    gap: var(--icon-gap);
+    width: 100%;
+    min-height: 4.5rem;
+    padding: 0 var(--margin-x) 0 var(--about-x);
+    border: 0;
+    background: none;
+    color: var(--white);
+    letter-spacing: inherit; /* buttons reset it */
+    text-align: left;
+  }
+
+  .row-button:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: -4px;
+  }
+
+  .icon {
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+    fill: none;
+    stroke: var(--white);
+    stroke-width: 2;
+    transition: rotate 250ms ease;
+  }
+
+  .icon path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .row-button[aria-expanded="true"] .icon {
+    rotate: 45deg;
+  }
+
+  /* The panel slides open by growing its grid row; hidden panels leave the tab order and the
+     accessibility tree, and stay visible while they slide shut. */
+  .panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 300ms ease,
+      visibility 300ms;
+  }
+
+  .row:has(.row-button[aria-expanded="true"]) .panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .panel-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Indented to line up with the row title */
+  .panel p {
+    padding: 0 var(--margin-x) 1.5rem calc(var(--about-x) + var(--icon) + var(--icon-gap));
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.64;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon,
+    .panel {
+      transition: none;
+    }
+  }
+
+  /* --- 48em and up: text beside the photo ---------------------------------------------------- */
+
+  @media (min-width: 48em) {
+    .about {
+      --about-x: max(var(--margin-x), 3.84cqw);
+      --icon: 2.25rem;
+      --icon-gap: 1.25rem;
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 41.3fr) minmax(0, 44.5fr);
+      column-gap: 2.76cqw;
+      align-items: start;
+      min-height: 41.8cqw;
+      padding: 6.4cqw 7.6cqw 3.3cqw var(--about-x);
+    }
+
+    .text {
+      margin-top: 3.6cqw;
+      gap: 1.6cqw;
+    }
+
+    .greeting {
+      font-size: var(--fs-greeting);
+      /* Half the desktop tracking, so "Xin Chào." fits its column on tablets */
+      letter-spacing: 0.2em;
+    }
+
+    .lead {
+      letter-spacing: 0.057em;
+    }
+
+    .intro :global(.photo) {
+      height: 32.1cqw;
+    }
+
+    .row-heading {
+      line-height: 1.05;
+      letter-spacing: 0.396em;
+    }
+
+    .row-button {
+      min-height: 6rem;
+    }
+
+    .panel p {
+      box-sizing: content-box;
+      max-width: 52.9375rem;
+      padding-right: var(--about-x);
+      padding-bottom: 2rem;
+      font-size: var(--fs-body);
+      letter-spacing: 0.057em;
+    }
+  }
+
+  /* --- 80em and up: the 1366 px design ------------------------------------------------------- */
+
+  @media (min-width: 80em) {
+    .about {
+      --icon: 2.9375rem;
+      --icon-gap: 1.4375rem;
+    }
+
+    .greeting {
+      letter-spacing: 0.396em;
+    }
+
+    .row-button {
+      min-height: 7.875rem;
+    }
+
+    .panel p {
+      padding-bottom: 2.75rem;
+    }
+  }
+</style>
