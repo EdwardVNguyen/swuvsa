@@ -1,0 +1,117 @@
+---
+// The CPP page body (SPEC §05 CPP page): one centered column over a decorative group photo.
+// The beneficiary label, name and link come from src/lib/site.ts, so the yearly update is one edit.
+import { Image } from "astro:assets";
+import background from "../../assets/cpp/background.webp";
+import { cppBeneficiary } from "../../lib/site.ts";
+
+const { yearLabel, name, url } = cppBeneficiary;
+---
+
+<section class="cpp" aria-labelledby="cpp-heading">
+  <Image class="photo" src={background} alt="" widths={[768, 1366, 1920, 2560]} sizes="100vw" loading="eager" />
+  <div class="fade" aria-hidden="true"></div>
+  <div class="column">
+    <h1 id="cpp-heading">Collective Philanthropy Project (CPP)</h1>
+    <p>
+      The Collective Philanthropy Project is an annual initiative that aims to bring together communities to work
+      collaboratively toward a charitable cause. This project is a joint partnership between UNAVSA and its affiliated
+      groups, which together support philanthropic efforts to make a positive impact on society.
+    </p>
+    <a
+      class="button"
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${yearLabel} Beneficiary: ${name} (opens in a new tab)`}
+    >
+      {yearLabel} Beneficiary
+    </a>
+  </div>
+</section>
+
+<style>
+  .cpp {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+    padding: 4.5rem var(--margin-x) 6rem;
+  }
+
+  .photo,
+  .fade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .photo {
+    object-fit: cover;
+    object-position: center 40%;
+    opacity: 0.28;
+  }
+
+  .fade {
+    background: linear-gradient(
+      to bottom,
+      var(--ink) 0%,
+      rgb(17 21 22 / 35%) 28%,
+      rgb(17 21 22 / 35%) 68%,
+      var(--ink) 100%
+    );
+  }
+
+  .column {
+    position: relative;
+    max-width: 55rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.75rem;
+    text-align: center;
+  }
+
+  .button {
+    padding-inline: 2.5rem;
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 16ch;
+    font-size: 2.25rem;
+    line-height: 1.15;
+    font-weight: 300;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--text-soft);
+    text-align: left;
+  }
+
+  @media (min-width: 48em) {
+    .cpp {
+      padding-block: min(9vw, 9rem) min(10vw, 10rem);
+      padding-inline: min(8vw, 8rem);
+    }
+
+    .column {
+      gap: min(3vw, 3rem);
+    }
+
+    h1 {
+      max-width: 24ch;
+      font-size: clamp(2.5rem, 5vw, 4.25rem);
+    }
+
+    p {
+      font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    }
+  }
+</style>
