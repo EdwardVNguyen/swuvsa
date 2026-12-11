@@ -20,8 +20,8 @@ function afterLoadAndIdle(run: () => void): void {
   else addEventListener("load", whenIdle, { once: true });
 }
 
-/** Adds the iframe over the poster, in the same box, so nothing moves; drops the poster once the player has loaded. */
-function embed(hero: HTMLElement, { focus }: { focus: boolean }): void {
+/** Adds the iframe over the poster in the same box, so nothing moves; removes the play button, and the poster once the player has loaded. */
+function swapInPlayer(hero: HTMLElement, { focus }: { focus: boolean }): void {
   const src = hero.dataset.src;
   if (!src || hero.querySelector("iframe")) return;
   const iframe = document.createElement("iframe");
@@ -42,8 +42,8 @@ export function startHeroVideo(hero: HTMLElement): void {
   if (prefersPoster()) {
     if (!play) return;
     play.hidden = false;
-    play.addEventListener("click", () => embed(hero, { focus: true }), { once: true });
+    play.addEventListener("click", () => swapInPlayer(hero, { focus: true }), { once: true });
     return;
   }
-  afterLoadAndIdle(() => embed(hero, { focus: false }));
+  afterLoadAndIdle(() => swapInPlayer(hero, { focus: false }));
 }
