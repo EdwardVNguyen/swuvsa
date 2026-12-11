@@ -52,22 +52,30 @@ function parseObject(text: string): Record<string, unknown> | null {
 
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-/**
- * Turnstile's published always-pass test secret, used until the real one is set (#24) so the form
- * works locally and on previews, where the Contact page also falls back to the test site key.
- */
+/** Turnstile's published always-pass test secret. */
 const TURNSTILE_TEST_SECRET = "1x0000000000000000000000000000000AA";
+
+/**
+ * The Turnstile secret to verify with. While mail is only logged (no Resend key: local dev and
+ * previews, until #23 and #24), a missing secret falls back to the always-pass test secret, matching
+ * the Contact page's fallback to the test site key. Real mail is never sent without the real secret.
+ */
+function turnstileSecret(env: Env): string {
+  if (env.TURNSTILE_SECRET) return env.TURNSTILE_SECRET;
+  if (!env.RESEND_API_KEY) return TURNSTILE_TEST_SECRET;
+  throw new Error("TURNSTILE_SECRET is not set");
+}
 
 /** Longest token Turnstile issues. */
 const MAX_TOKEN_LENGTH = 2048;
 
 /** Whether Turnstile accepts `token`. Throws when Siteverify cannot be reached. */
-async function passesTurnstile(token: unknown, ip: string | null, secret: string | undefined): Promise<boolean> {
+async function passesTurnstile(token: unknown, ip: string | null, secret: string): Promise<boolean> {
   if (typeof token !== "string" || !token || token.length > MAX_TOKEN_LENGTH) return false;
   const response = await fetch(SITEVERIFY, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ secret: secret || TURNSTILE_TEST_SECRET, response: token, ...(ip && { remoteip: ip }) }),
+    body: JSON.stringify({ secret, response: token, ...(ip && { remoteip: ip }) }),
   });
   if (!response.ok) throw new Error(`Turnstile Siteverify answered ${response.status}`);
   const outcome: { success?: unknown } = await response.json();
@@ -89,7 +97,7 @@ function contactEmail(env: Env, { first, last, email, subject, message }: Contac
 /** POST /api/contact: checks a contact form submission and emails it to the eboard. */
 export async function handleContact(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
   try {
-    return await contact(request, env);
+    return await processSubmission(request, env);
   } catch (error) {
     // Logged for the owner; the sender gets no details.
     console.error("Contact: failed", error instanceof Error ? error.message : error);
@@ -97,7 +105,8 @@ export async function handleContact(request: Request, env: Env, _ctx: ExecutionC
   }
 }
 
-async function contact(request: Request, env: Env): Promise<Response> {
+/** Every check in order, then the send. Throws only on failures the sender cannot fix. */
+async function processSubmission(request: Request, env: Env): Promise<Response> {
   if (request.method !== "POST") return reply({ ok: false, error: "Use POST." }, 405, { Allow: "POST" });
   if (!isJson(request)) return reply({ ok: false, error: "Send JSON." }, 415);
 
@@ -108,7 +117,8 @@ async function contact(request: Request, env: Env): Promise<Response> {
 
   // Bots fill the hidden field; tell them it worked so they do not retry.
   const honeypot = body[CONTACT_HONEYPOT];
-  if (typeof honeypot === "string" && honeypot.trim()) return reply({ ok: true });
+  const filled = typeof honeypot === "string" ? honeypot.trim() !== "" : honeypot != null && honeypot !== false;
+  if (filled) return reply({ ok: true });
 
   // Before Turnstile, so a limited sender does not spend their token.
   const ip = request.headers.get("cf-connecting-ip");
@@ -119,7 +129,8 @@ async function contact(request: Request, env: Env): Promise<Response> {
   const validation = validateContact(body);
   if (!validation.ok) return reply({ ok: false, errors: validation.errors }, 400);
 
-  if (!(await passesTurnstile(body[CONTACT_TURNSTILE_TOKEN], ip, env.TURNSTILE_SECRET))) {
+  const secret = turnstileSecret(env);
+  if (!(await passesTurnstile(body[CONTACT_TURNSTILE_TOKEN], ip, secret))) {
     return reply({ ok: false, error: "Spam check failed. Reload the page and try again." }, 403);
   }
 

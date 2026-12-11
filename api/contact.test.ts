@@ -115,6 +115,13 @@ describe("POST /api/contact", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it.each([1, true, ["x"]])("treats a non-text honeypot value (%j) as filled", async (value) => {
+    const fetch = stubFetch(() => Response.json({ success: true }));
+    const response = await submit(post({ ...VALID, [CONTACT_HONEYPOT]: value }));
+    expect(await response.json()).toEqual({ ok: true });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("rate-limits by the sender's IP with 429", async () => {
     const fetch = stubFetch(() => Response.json({ success: true }));
     const limited = withLimiter(0);
@@ -196,12 +203,23 @@ describe("POST /api/contact", () => {
     expect(await response.json()).toEqual({ ok: false, error: "Could not send your message. Try again later." });
   });
 
-  it("verifies with Turnstile's always-pass test secret when no secret is set", async () => {
-    const fetch = stubFetch((url) => (url === SITEVERIFY ? Response.json({ success: true }) : Response.json({ id: "x" })));
-    await submit(post(VALID));
+  it("verifies with Turnstile's always-pass test secret when neither secret is set (mail is only logged)", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const fetch = stubFetch(() => Response.json({ success: true }));
+    const response = await submit(post(VALID));
+    expect(response.status).toBe(200);
     const [url, init] = fetch.mock.calls[0]!;
     expect(url).toBe(SITEVERIFY);
     expect(JSON.parse(String(init?.body)).secret).toBe("1x0000000000000000000000000000000AA");
+  });
+
+  it("refuses to send real mail with 500 when the Turnstile secret is missing", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetch = stubFetch(() => Response.json({ success: true }));
+    const response = await submit(post(VALID), { ...withLimiter(Infinity).env, RESEND_API_KEY: "re_secret" });
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ ok: false, error: "Could not send your message. Try again later." });
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("answers an unexpected failure with 500 JSON", async () => {
