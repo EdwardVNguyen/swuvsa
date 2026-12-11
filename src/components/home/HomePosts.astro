@@ -54,6 +54,7 @@ import ChevronButton from "../ChevronButton.astro";
   let dots: HTMLButtonElement[] = [];
   let current = 0;
   let announce = false;
+  let swiped = false; // a swipe just ended: the click that follows it must not follow a link
 
   function render(): void {
     const n = slides.length;
@@ -125,7 +126,6 @@ import ChevronButton from "../ChevronButton.astro";
     fallback.hidden = false;
   }
 
-  let swiped = false;
   let startX: number | null = null;
   region.addEventListener("pointerdown", (event) => {
     if (event.button === 0 && desktop.matches) {
@@ -133,7 +133,8 @@ import ChevronButton from "../ChevronButton.astro";
       swiped = false;
     }
   });
-  region.addEventListener("pointerup", (event) => {
+  // On the document, so a drag released outside the region still ends (never leaves a stale start).
+  document.addEventListener("pointerup", (event) => {
     if (startX === null) return;
     const dx = event.clientX - startX;
     startX = null;
@@ -142,7 +143,7 @@ import ChevronButton from "../ChevronButton.astro";
       go(current + (dx < 0 ? 1 : -1));
     }
   });
-  region.addEventListener("pointercancel", () => (startX = null));
+  document.addEventListener("pointercancel", () => (startX = null));
 
   q("[data-prev]").addEventListener("click", () => go(current - 1));
   q("[data-next]").addEventListener("click", () => go(current + 1));
@@ -453,8 +454,8 @@ import ChevronButton from "../ChevronButton.astro";
     justify-content: center;
     width: 3.2cqw;
     height: 3.2cqw;
-    min-width: 2rem;
-    min-height: 2rem;
+    min-width: var(--tap);
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;

@@ -7,8 +7,6 @@ export type Slot = "center" | "next" | "prev" | "after" | "before";
 /** Horizontal drag distance, in px, that counts as a swipe. */
 export const SWIPE_THRESHOLD = 40;
 
-export const INSTAGRAM_URL = "https://www.instagram.com/swuvsa/";
-
 /** Wraps `i` into 0..n-1 so the carousel loops. */
 export function wrap(i: number, n: number): number {
   return ((i % n) + n) % n;
