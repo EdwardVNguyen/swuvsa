@@ -1,11 +1,19 @@
 ---
-// Stub (#2): filled by #11. The h1 is visually hidden, as in the design.
+// The Events page (#11, SPEC §05 Events page): an intro, then one section per Event with its
+// Editions, newest first. Data comes from the `events` collection.
+import { getCollection } from "astro:content";
+import EventSection from "../components/events/EventSection.astro";
+import EventsIntro from "../components/events/EventsIntro.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const events = (await getCollection("events")).sort((a, b) => a.data.order - b.data.order);
 ---
 
+<!-- TODO(review): title and meta description are not in the design; confirm the copy. -->
 <BaseLayout
   title="Events"
   description="Summer Summit and APEX, SWUVSA's leadership conferences, and photos from every year."
 >
-  <h1 class="visually-hidden">Events</h1>
+  <EventsIntro />
+  {events.map((event, i) => <EventSection event={event} tone={i % 2 === 0 ? "ink" : "charcoal"} />)}
 </BaseLayout>

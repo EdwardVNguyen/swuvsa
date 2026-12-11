@@ -1,0 +1,77 @@
+---
+// The Events page intro (SPEC §05 Events page): a square photo and "Transform The Future Of
+// SWUVSA", 60/40 on desktop, stacked and centered on mobile. Carries the page's visually hidden h1.
+import { Picture } from "astro:assets";
+import intro from "../../assets/events/intro.webp";
+---
+
+<section class="intro" aria-label="Introduction">
+  <div class="cap">
+    <div class="grid">
+      <Picture
+        src={intro}
+        class="photo"
+        alt="SWUVSA members in matching teal shirts cheering and raising foam hammers"
+        formats={["avif", "webp"]}
+        fallbackFormat="webp"
+        widths={[342, 684, 820]}
+        sizes="(min-width: 85.375rem) 50.5rem, (min-width: 48em) 55vw, calc(100vw - 3rem)"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="text">
+        <h1 class="visually-hidden">Events</h1>
+        <p class="headline">Transform The Future Of SWUVSA</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cap {
+    max-width: 85.375rem; /* the 1366 px design frame */
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+
+  .grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding: 1.5rem 1.5rem 3rem;
+  }
+
+  .grid :global(.photo) {
+    width: 100%;
+    height: auto; /* the width/height attributes would otherwise fix the height */
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+
+  .headline {
+    max-width: 12ch;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 2.5rem;
+    line-height: 1.05;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: -0.01em;
+  }
+
+  @media (min-width: 48em) {
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: center;
+      gap: 6cqw;
+      padding: 5cqw 6cqw 6cqw;
+    }
+
+    .headline {
+      margin: 0;
+      text-align: left;
+      font-size: clamp(2.5rem, 5.2cqw, 4.4375rem);
+    }
+  }
+</style>

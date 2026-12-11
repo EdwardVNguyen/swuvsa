@@ -1,0 +1,296 @@
+---
+// One Event of the Events page (SPEC §05 Events page, §00.7): its title and description, then a
+// scroll-snap strip of Edition cards, newest first, with two chevrons under the first card.
+//
+// Values are Events.dc.html's and Events-Mobile.dc.html's. Below 48em the mobile frame's rem
+// values apply; from 48em the desktop frame's cqw of the 1366 px content column apply (the
+// container is .cap), floored by rem so type never gets smaller than the mobile size.
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import ChevronButton from "../ChevronButton.astro";
+
+interface Props {
+  event: CollectionEntry<"events">;
+  /** Alternate bands: ink first, then charcoal. */
+  tone: "ink" | "charcoal";
+}
+
+const { event, tone } = Astro.props;
+const { title, description, editions } = event.data;
+// "SUMMER SUMMIT" -> "Summer Summit", for accessible names
+const name = title.replace(/\w\S*/g, (word) => word.charAt(0) + word.slice(1).toLowerCase());
+const headingId = `event-${event.id}`;
+---
+
+<section class="band" data-tone={tone} aria-labelledby={headingId}>
+  <div class="cap">
+    <div class="body" data-carousel>
+      <h2 id={headingId} class="title">{title}</h2>
+      <p class="desc">{description}</p>
+      <section aria-roledescription="carousel" aria-label={`${name} editions`}>
+        <ul class="track" data-track tabindex="0" aria-label={`${name} by edition`}>
+          {
+            editions.map((edition, i) => (
+              <li class="slide" data-slide>
+                <div role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${editions.length}`} class="card">
+                  <div class="shot">
+                    <Image
+                      src={edition.image}
+                      alt={edition.imageAlt}
+                      widths={[320, 480, 640, 960]}
+                      sizes="(min-width: 48em) 34cqw, 80vw"
+                      loading="lazy"
+                    />
+                    <span class="year">{edition.year}</span>
+                  </div>
+                  {edition.theme && <p class="theme">{`“${edition.theme}”`}</p>}
+                  {edition.video && (
+                    <a class="video" href={edition.video} target="_blank" rel="noopener noreferrer">
+                      <span>
+                        Watch the recap video<span class="visually-hidden"> ({edition.year}, opens in a new tab)</span>
+                      </span>
+                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 18 18">
+                        <path d="M7 3H3V15H15V11M10 3H15V8M15 3L8 10" stroke="currentColor" stroke-width="1.6" fill="none" />
+                      </svg>
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="controls">
+          <ChevronButton direction="prev" label={`Previous ${name} edition`} data-step="prev" />
+          <ChevronButton direction="next" label={`Next ${name} edition`} data-step="next" />
+        </div>
+        <p class="visually-hidden" role="status" aria-live="polite" data-status></p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "./carousel.ts";
+</script>
+
+<style>
+  .band {
+    background: var(--ink);
+  }
+
+  .band[data-tone="charcoal"] {
+    background: var(--charcoal);
+  }
+
+  .cap {
+    max-width: 85.375rem; /* the 1366 px design frame */
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+
+  .body {
+    padding-block: 3rem 3.5rem;
+  }
+
+  .title,
+  .desc,
+  .controls {
+    padding-inline: 1.5rem;
+  }
+
+  .title {
+    margin: 0 0 0.875rem;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+  }
+
+  .desc {
+    max-width: 62ch;
+    margin: 0 0 1.5rem;
+    box-sizing: content-box;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text-soft);
+  }
+
+  .track {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: 0 1.5rem 0.5rem;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.5rem;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .track:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 4px;
+  }
+
+  .slide {
+    flex: none;
+    width: 80%;
+    scroll-snap-align: start;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .shot {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: #2a3033;
+  }
+
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .shot::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 55%;
+    background: linear-gradient(to top, rgb(17 21 22 / 85%), rgb(17 21 22 / 0%));
+  }
+
+  .year {
+    position: absolute;
+    z-index: 1;
+    left: 0.875rem;
+    bottom: 0.375rem;
+    font-size: 3.25rem;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--white);
+    text-shadow:
+      0 0 14px rgb(255 255 255 / 55%),
+      0 0 36px rgb(255 255 255 / 28%);
+  }
+
+  .theme {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.35;
+  }
+
+  .video {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--tap);
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    transition: text-shadow var(--duration) ease;
+  }
+
+  .video:hover,
+  .video:focus-visible {
+    text-shadow: var(--glow);
+    outline: none;
+  }
+
+  .video:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+  }
+
+  .video svg {
+    flex: none;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: 0.5rem;
+  }
+
+  /* The chevron glyph sits 14 px inside its 44 px hit area; pull it onto the card's left edge */
+  .controls :global(.chevron:first-child) {
+    margin-left: -13px;
+  }
+
+  @media (min-width: 48em) {
+    .body {
+      padding-block: 6cqw 7cqw;
+    }
+
+    .title,
+    .desc,
+    .controls {
+      padding-inline: 8cqw;
+    }
+
+    .title {
+      margin-bottom: 1.6cqw;
+      font-size: clamp(1.5rem, 3.2cqw, 2.75rem);
+    }
+
+    .desc {
+      margin-bottom: 3cqw;
+      font-size: clamp(1rem, 1.46cqw, 1.25rem);
+    }
+
+    .track {
+      gap: 2.4cqw;
+      padding-inline: 8cqw;
+      scroll-padding-inline: 8cqw;
+    }
+
+    .slide {
+      width: 34cqw;
+    }
+
+    .card {
+      gap: 1cqw;
+    }
+
+    .year {
+      left: 1.6cqw;
+      bottom: 0.6cqw;
+      font-size: clamp(3.25rem, 6.4cqw, 5.5rem);
+    }
+
+    .theme {
+      font-size: clamp(1.125rem, 1.75cqw, 1.5rem);
+    }
+
+    .video {
+      font-size: clamp(1rem, 1.3cqw, 1.125rem);
+    }
+
+    .controls {
+      gap: 0.25rem;
+      margin-top: 1cqw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .video {
+      transition: none;
+    }
+  }
+</style>
