@@ -53,6 +53,8 @@ Repeat until the stop condition in step 7 holds.
 
    Lowest issue number first.
 2. **Dispatch implementors** until 3 are running. Claim each issue first (`gh issue edit <n> --add-assignee @me`), create its worktree from `origin/main` on its branch, and hand the implementor the issue number, the worktree path and the instruction to follow **Implementor** below.
+   - Run implementors on Sonnet. Use Opus only for issues that change a CI gate or deploy infrastructure (the **reviewed issues** of step 3).
+   - Make the brief lean: name the exact `dc.html` sections (selectors or line ranges), SPEC sections and reference PNG regions the issue needs, so the implementor reads those rather than whole files.
 3. **Judge each PR** whose `ci` check has finished and that has no verdict on its head commit. The implementor's `implement` skill has already run `code-review` on its own diff, so most PRs get a **gate check** by the orchestrator instead of a reviewer:
    - `ci` is green on the head;
    - the CI screenshots at 1366 and 390 px match the issue's reference PNGs side by side, except the issue's **Allowed differences**;
@@ -80,7 +82,10 @@ The factory adds these to it:
 
 1. Before you start, read every source the issue cites, `GLOSSARY.md` and the ADRs it touches. Use glossary terms in code, copy and commit messages.
 2. Work in the worktree you were given, inside the issue's owned files. End every commit message with `(#<n>)`, so `code-review` can find the issue.
-3. Before opening the PR, run every check that `.github/workflows/ci.yml` runs and get them all green locally. Compare your page with its reference screenshots at 1366 and 390 px, animations finished, until every difference is fixed or on the issue's **Allowed differences** list.
+3. Before opening the PR, get typecheck (`astro check`, `tsc`), the unit tests, the build and your own Playwright specs green locally. Leave Lighthouse and the full Playwright suite to CI, and fix anything CI reports.
+   Then compare your page with its reference screenshots at 1366 and 390 px, animations finished, in at most 3 rounds:
+   - Each round, run the pixel-diff helper first. Look at images only for the regions it flags, cropped to the section.
+   - After the third round, list every remaining difference that is not on the issue's **Allowed differences** list under **Spec mismatches & TODOs**, and open the PR.
 4. Push the branch by name (`git push -u origin <branch>`) and open a PR whose body has these sections:
    - `Closes #<n>`
    - **Summary**: what was built, in a few lines.
