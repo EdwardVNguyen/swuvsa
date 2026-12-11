@@ -1,11 +1,14 @@
 ---
-// Stub (#2): filled by #12.
+import BoardHero from "../components/executive-board/BoardHero.astro";
+import BoardMembers from "../components/executive-board/BoardMembers.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+// TODO(review): title and meta description are placeholders; SPEC gives no copy for them.
 ---
 
 <BaseLayout
   title="Executive Board"
-  description="Meet the SWUVSA Executive Board."
+  description="Meet the SWUVSA Executive Board: the students leading the Southwest Union of Vietnamese Student Associations."
 >
-  <h1 class="container">EXECUTIVE BOARD</h1>
+  <BoardHero />
+  <BoardMembers />
 </BaseLayout>

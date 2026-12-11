@@ -1,0 +1,174 @@
+---
+// The member rows of the Executive Board page (SPEC §05 Executive Board page): one row per
+// boardMembers entry, in `order`. Photo left (4:5 box, cut-out standing on its bottom edge, lowest
+// 22% faded by a mask), text right, columns 5:8; stacked and centered under 48em, bios left-aligned.
+//
+// Values are ExecutiveBoard.dc.html's at 1366 px and the Mobile file's at 390 px (cqw converted to
+// rem, SPEC §00.3).
+import { Picture } from "astro:assets";
+import { getCollection } from "astro:content";
+
+const members = (await getCollection("boardMembers")).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section class="members" aria-label="Board members">
+  <ul class="list">
+    {
+      members.map(({ data: m }) => (
+        <li class="row">
+          <div class="photo">
+            <Picture
+              src={m.photo}
+              alt={m.photoAlt}
+              formats={["avif", "webp"]}
+              fallbackFormat="webp"
+              widths={[240, 480]}
+              sizes="(min-width: 48em) 25vw, 19.5rem"
+            />
+          </div>
+          <div class="text">
+            <h2 class="name">
+              {m.name}{" "}
+              {m.pronouns && <span class="pronouns">({m.pronouns})</span>}
+            </h2>
+            <p class="role">{m.role}</p>
+            {m.bio.map((paragraph) => <p class="bio">{paragraph}</p>)}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .members {
+    padding: 2.5rem var(--margin-x);
+    background: var(--charcoal);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    max-width: 68.75rem;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 2.5rem 0;
+  }
+
+  .photo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    max-width: 21.25rem;
+    margin: 0 auto;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  /* so the image's percentage height resolves against the box, not an auto-height <picture> */
+  .photo :global(picture) {
+    display: contents;
+  }
+
+  .photo :global(img) {
+    width: auto;
+    height: 92%;
+    max-width: 92%;
+    object-fit: contain;
+    object-position: bottom;
+    /* the lowest 22% fades out so the cut-out never ends in a hard line */
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 22%);
+    mask-image: linear-gradient(to top, transparent 0%, #000 22%);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .name {
+    font-size: 2.25rem;
+    font-weight: 300;
+    line-height: 1.1;
+  }
+
+  .pronouns {
+    font-family: var(--font-body);
+    font-size: 0.42em;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .role {
+    margin: 0.75rem 0 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .bio {
+    max-width: 62ch;
+    margin-bottom: 1em;
+    font-size: 1rem;
+    line-height: 1.7;
+    text-align: left;
+    color: var(--text-soft);
+  }
+
+  .bio:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 48em) {
+    .members {
+      padding: 4.25rem min(8vw, 6.8rem);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      align-items: start;
+      gap: 3.75rem;
+      padding: 3.75rem 0;
+    }
+
+    .photo {
+      max-width: none;
+      margin: 0;
+    }
+
+    .text {
+      align-items: stretch;
+      text-align: left;
+    }
+
+    .name {
+      font-size: clamp(2.125rem, 3.6vw, 3.125rem);
+    }
+
+    .role {
+      margin: 1.025rem 0 1.5rem;
+      font-size: clamp(0.875rem, 1.3vw, 1.125rem);
+    }
+
+    .bio {
+      font-size: clamp(1rem, 1.3vw, 1.125rem);
+    }
+  }
+</style>
