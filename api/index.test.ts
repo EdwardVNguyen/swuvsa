@@ -13,9 +13,10 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
 
 describe("api router", () => {
   it("routes /api/instagram to the Instagram handler", async () => {
+    // No token in the test env, so the handler serves its 9 fixture Posts.
     const response = await request("/api/instagram");
-    expect(response.status).toBe(501);
-    expect(await response.json()).toEqual({ error: "Not implemented" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toHaveLength(9);
   });
 
   it("routes /api/contact to the contact handler", async () => {

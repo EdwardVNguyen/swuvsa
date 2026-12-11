@@ -1,0 +1,65 @@
+[
+  {
+    "id": "fixture-1",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-1.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-09T18:00:00+0000"
+  },
+  {
+    "id": "fixture-2",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-2.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-08T18:00:00+0000"
+  },
+  {
+    "id": "fixture-3",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-3.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-07T18:00:00+0000"
+  },
+  {
+    "id": "fixture-4",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-4.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-06T18:00:00+0000"
+  },
+  {
+    "id": "fixture-5",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-5.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-05T18:00:00+0000"
+  },
+  {
+    "id": "fixture-6",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-6.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-04T18:00:00+0000"
+  },
+  {
+    "id": "fixture-7",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-7.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-03T18:00:00+0000"
+  },
+  {
+    "id": "fixture-8",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-8.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-02T18:00:00+0000"
+  },
+  {
+    "id": "fixture-9",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-9.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-01T18:00:00+0000"
+  }
+]
