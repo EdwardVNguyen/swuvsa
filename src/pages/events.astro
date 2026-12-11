@@ -7,9 +7,9 @@ import EventsIntro from "../components/events/EventsIntro.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const events = (await getCollection("events")).sort((a, b) => a.data.order - b.data.order);
+// TODO(review): the title and meta description are not in the design; confirm the copy.
 ---
 
-<!-- TODO(review): title and meta description are not in the design; confirm the copy. -->
 <BaseLayout
   title="Events"
   description="Summer Summit and APEX, SWUVSA's leadership conferences, and photos from every year."
