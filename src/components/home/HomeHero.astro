@@ -1,5 +1,92 @@
 ---
-// Stub (#2): filled by #6 (hero video).
+// Homepage hero video (SPEC §03, §04 row 2, §09 "Asset notes"; ADR-0002 point 2).
+// The poster is server-rendered as the LCP element; hero/hero-video.ts swaps in the
+// YouTube embed after load and idle, or behind the play button under reduced motion or
+// Save-Data.
+import { Picture } from "astro:assets";
+import poster from "../../assets/home/hero-poster.jpg";
+import { heroYouTubeId } from "../../lib/site";
+import { heroEmbedSrc } from "./hero/embed";
 ---
 
-<section aria-label="Introduction to SWUVSA video"></section>
+<section class="hero" aria-label="Introduction to SWUVSA video" data-hero data-src={heroEmbedSrc(heroYouTubeId)}>
+  <Picture
+    src={poster}
+    alt="Introduction to SWUVSA video: a performer on stage before a crowd, with the words Together we're the best"
+    formats={["avif", "webp"]}
+    widths={[480, 640, 828, 1080, 1280]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    class="hero-media"
+    data-hero-poster
+  />
+  <button type="button" class="play" aria-label="Play Introduction to SWUVSA" data-hero-play hidden>
+    <svg aria-hidden="true" viewBox="0 0 28 28"><path d="M6 3L25 14L6 25Z" fill="currentColor"></path></svg>
+  </button>
+</section>
+
+<script>
+  import { startHeroVideo } from "./hero/hero-video";
+
+  for (const hero of document.querySelectorAll<HTMLElement>("[data-hero]")) startHeroVideo(hero);
+</script>
+
+<style>
+  /* Full-bleed (SPEC §03): 16:9 of the window width, capped at 80% of the window height */
+  .hero {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 80vh;
+    overflow: hidden;
+    background: #000; /* the mockup's frame color behind the poster */
+  }
+
+  .hero :global(.hero-media),
+  .hero :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+  }
+
+  /* The mockup's .playbtn: 6.5% of the 1366 frame on desktop (88.8px), 3.5rem minimum,
+     border outside that size as in the mockup */
+  .play {
+    box-sizing: content-box;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(3.5rem, 1rem + 5.33vw, 5.55rem);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 2px solid var(--white);
+    border-radius: 50%;
+    background: rgb(17 21 22 / 55%);
+    color: var(--white);
+    transform: translate(-50%, -50%);
+    transition: box-shadow var(--duration) ease;
+  }
+
+  .play[hidden] {
+    display: none;
+  }
+
+  .play:hover,
+  .play:focus-visible {
+    outline: none;
+    box-shadow: 0 0 18px rgb(255 255 255 / 55%);
+  }
+
+  .play svg {
+    width: 40%;
+    height: 40%;
+    margin-left: 8%;
+  }
+</style>
