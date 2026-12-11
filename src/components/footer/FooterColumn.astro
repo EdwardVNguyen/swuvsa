@@ -1,0 +1,47 @@
+---
+// One of the footer's labelled link columns ("What we do", "Resources"): a <nav> with a
+// heading and a list (SPEC §00.7). Link spacing comes from the --link-* variables Footer sets.
+import { isExternal, type FooterColumn } from "../../lib/site";
+
+interface Props {
+  column: FooterColumn;
+}
+
+const { column } = Astro.props;
+---
+
+<nav class="column" aria-label={column.navLabel}>
+  <h2 class="footer-heading">{column.heading}</h2>
+  <ul>
+    {
+      column.links.map((link) => (
+        <li>
+          {isExternal(link) ? (
+            <a class="footer-link glow" href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.ariaLabel}>
+              {link.label}
+            </a>
+          ) : (
+            <a class="footer-link glow" href={link.href}>
+              {link.label}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .column,
+  ul {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--link-gap);
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+</style>
