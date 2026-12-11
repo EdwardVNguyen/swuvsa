@@ -54,7 +54,7 @@ test("rows come from homeAccordion in order, each a button in an h3, all closed"
 test("pointer: a click opens a row, opening another closes it, clicking the open row closes it", async ({ page }) => {
   await rowButton(page, "Mission").click();
   await expectOpen(page, "Mission");
-  await expect(await panelOf(page, "Mission")).toContainText("Our mission is to cultivate leadership");
+  await expect(await panelOf(page, "Mission")).toHaveText(homeAccordion.find((row) => row.title === "Mission")!.body);
 
   await rowButton(page, "Our Members").click();
   await expectOpen(page, "Our Members");

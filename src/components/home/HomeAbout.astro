@@ -4,8 +4,8 @@
 // the Mission / Our Members / Vision rows from the homeAccordion collection. Each row's title is a
 // button in an h3 that opens its panel; only one is open at a time (about/accordion.ts).
 //
-// Horizontal values follow Homepage.dc.html, which sizes the section in cqw of the content column
-// capped at 1366 px; type uses the §02 tokens.
+// Values are Homepage.dc.html's at 1366 px (its cqw converted to rem, SPEC §00.3); type uses the
+// §02 tokens. The content column is capped at the 1366 px design width.
 import { Picture } from "astro:assets";
 import { getCollection } from "astro:content";
 import aboutGroup from "../../assets/home/about-group.jpg";
@@ -74,8 +74,8 @@ const buttonId = (id: string) => `about-${id}-button`;
 <script>
   import { initAccordion } from "./about/accordion.ts";
 
-  const rows = document.querySelector<HTMLElement>("#about [data-accordion]");
-  if (rows) initAccordion(rows);
+  const accordion = document.querySelector<HTMLElement>("#about [data-accordion]");
+  if (accordion) initAccordion(accordion);
 </script>
 
 <style>
@@ -89,11 +89,10 @@ const buttonId = (id: string) => `about-${id}-button`;
     background: var(--slate);
   }
 
-  /* Content column, capped at the 1366 px design width; cqw below are of this width. */
+  /* Content column, capped at the 1366 px design width */
   .cap {
     max-width: 85.375rem;
     margin-inline: auto;
-    container-type: inline-size;
   }
 
   /* --- Intro ------------------------------------------------------------------------------- */
@@ -223,23 +222,22 @@ const buttonId = (id: string) => `about-${id}-button`;
 
   @media (min-width: 48em) {
     .about {
-      --about-x: max(var(--margin-x), 3.84cqw);
       --icon: 2.25rem;
       --icon-gap: 1.25rem;
     }
 
     .intro {
       display: grid;
+      /* 564 and 608 px columns 37.7 px apart at 1366 */
       grid-template-columns: minmax(0, 41.3fr) minmax(0, 44.5fr);
-      column-gap: 2.76cqw;
+      column-gap: 3.12%;
       align-items: start;
-      min-height: 41.8cqw;
-      padding: 6.4cqw 7.6cqw 3.3cqw var(--about-x);
+      padding: 3.5rem 3rem 2rem var(--about-x);
     }
 
     .text {
-      margin-top: 3.6cqw;
-      gap: 1.6cqw;
+      margin-top: 1.5rem;
+      gap: 1.25rem;
     }
 
     .greeting {
@@ -253,7 +251,7 @@ const buttonId = (id: string) => `about-${id}-button`;
     }
 
     .intro :global(.photo) {
-      height: 32.1cqw;
+      aspect-ratio: 608 / 438.5;
     }
 
     .row-heading {
@@ -279,8 +277,18 @@ const buttonId = (id: string) => `about-${id}-button`;
 
   @media (min-width: 80em) {
     .about {
+      --about-x: 3.2813rem; /* 52.5 px */
       --icon: 2.9375rem;
       --icon-gap: 1.4375rem;
+    }
+
+    .intro {
+      padding: 5.4625rem 6.4875rem 2.8125rem var(--about-x); /* 87.4, 103.8, 45 px */
+    }
+
+    .text {
+      margin-top: 3.075rem; /* 49.2 px */
+      gap: 1.3688rem; /* 21.9 px */
     }
 
     .greeting {
@@ -288,7 +296,7 @@ const buttonId = (id: string) => `about-${id}-button`;
     }
 
     .row-button {
-      min-height: 7.875rem;
+      min-height: var(--row-h);
     }
 
     .panel p {
