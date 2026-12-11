@@ -1,0 +1,142 @@
+/* Global styles shared by every page. Imported once, by BaseLayout. */
+@import "./tokens.css";
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  font-size: 100%; /* respect the reader's font size (SPEC §00.3) */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+picture,
+svg,
+video,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  overflow-wrap: break-word;
+}
+
+p {
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--white);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* A visible focus style for everything that does not draw its own */
+:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+}
+
+/* Hidden on screen, still read by assistive tech */
+.visually-hidden:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The nav glow (SPEC §05 Nav link): white text glow on hover and keyboard focus */
+.glow {
+  transition: text-shadow var(--duration) ease;
+}
+
+.glow:hover,
+.glow:focus-visible {
+  text-decoration: none;
+  text-shadow: var(--glow);
+}
+
+/* Content column: capped at --container, centered, with the §06 side margins */
+.container {
+  width: min(100% - 2 * var(--margin-x), var(--container));
+  margin-inline: auto;
+}
+
+/* Contact Submit / CPP Beneficiary button (SPEC §05) */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0 2rem;
+  border: var(--hairline) solid var(--white);
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color var(--duration) ease,
+    color var(--duration) ease;
+}
+
+.button:hover,
+.button:focus-visible {
+  background: var(--white);
+  color: #000000;
+  text-decoration: none;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .button {
+    transition: none;
+  }
+}

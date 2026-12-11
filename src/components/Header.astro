@@ -1,0 +1,66 @@
+---
+// Stub (#2): plain links so every page has its landmarks. #4 builds the real header and
+// switches the links to src/lib/site.ts.
+interface Props {
+  /** The white glow under the header (SPEC §05 Nav link); on for the Homepage only. */
+  glow?: boolean;
+}
+
+const { glow = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, "");
+
+const links = [
+  { href: "/#about", label: "About" },
+  { href: "/events", label: "Events" },
+  { href: "/partner-schools", label: "Partner Schools" },
+  { href: "/executive-board", label: "Executive Board" },
+  { href: "/cpp", label: "CPP" },
+  { href: "/contact", label: "Contact" },
+];
+---
+
+<header data-glow={glow ? "" : undefined}>
+  <div class="container">
+    <a class="glow" href="/">Southwest UVSA home</a>
+    <nav aria-label="Main">
+      <ul>
+        {
+          links.map(({ href, label }) => (
+            <li>
+              <a class="glow" href={href} aria-current={href === path ? "page" : undefined}>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--nav-gap);
+    padding-block: 1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 2rem;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+</style>

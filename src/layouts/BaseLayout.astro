@@ -1,0 +1,89 @@
+---
+import { Font } from "astro:assets";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import "../styles/global.css";
+
+interface Props {
+  /** Page name; rendered as "<title> | SWUVSA". */
+  title: string;
+  /** Meta description, also used for the Open Graph and Twitter cards. */
+  description: string;
+  /** The white glow under the header (SPEC §05 Nav link); on for the Homepage only. */
+  headerGlow?: boolean;
+}
+
+const { title, description, headerGlow = false } = Astro.props;
+
+const fullTitle = `${title} | SWUVSA`;
+// With `build.format: "file"` the build-time path ends in ".html"; pages are served without it.
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "") || "/";
+const canonical = new URL(path, Astro.site).href;
+const ogImage = new URL("/og.png", Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#111516" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SWUVSA" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <Font cssVariable="--font-montserrat" preload={[{ subset: "latin", style: "normal" }]} />
+    <Font cssVariable="--font-playfair-display" preload={[{ subset: "latin" }]} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header glow={headerGlow} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0 1rem;
+    background: var(--white);
+    color: var(--ink);
+    font-weight: 700;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  .skip-link:focus-visible {
+    outline-color: var(--ink);
+    outline-offset: -4px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

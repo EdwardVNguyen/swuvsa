@@ -1,0 +1,53 @@
+/*
+ * Design tokens (SPEC §08). 1rem = 16px; never set the html font size in px.
+ * Breakpoints are em media queries, not tokens (custom properties cannot be used in
+ * media queries): 48em = 768px, 80em = 1280px (SPEC §06).
+ */
+:root {
+  /* Color (SPEC §01) */
+  --ink: #111516;
+  --charcoal: #191919;
+  --slate: #292929;
+  --white: #ffffff;
+  --gray: #6b6b6b;
+  --muted: #8a9093; /* footer bottom line, statement legal lines */
+  --text-soft: #d7dbdc; /* body copy on the inner pages */
+  --text-dim: #a9b0b3; /* secondary text: cities, pronouns, hints */
+
+  /* Layout (SPEC §03, §06): --margin-x steps down at the breakpoints below */
+  --margin-x: 1.5rem; /* 24px */
+  --header-h: 10.625rem; /* 170px */
+  --row-h: 7.875rem; /* 126px */
+  --nav-gap: 4.1875rem; /* 67px */
+  --container: 79rem; /* 1264px */
+  --tap: 2.75rem; /* 44px minimum touch target */
+  --hairline: 1px;
+
+  /* Type (SPEC §02). The families come from the `fonts` config in astro.config.mjs
+     (ADR-0002), which defines these variables with size-matched fallbacks. */
+  --font-display: var(--font-playfair-display); /* headings, nav, footer */
+  --font-body: var(--font-montserrat); /* everything else */
+
+  /* clamp(min, rem + vw, max): the rem term keeps user font settings in play */
+  --fs-display: clamp(2.75rem, 1rem + 6.22vw, 6.3125rem); /* 44-101px */
+  --fs-greeting: clamp(2.25rem, 1rem + 3.29vw, 3.8125rem); /* 36-61px */
+  --fs-row: clamp(1.5rem, 1rem + 1.54vw, 2.3125rem); /* 24-37px */
+  --fs-nav: clamp(0.9375rem, 0.5rem + 1.1vw, 1.4375rem); /* 15-23px */
+  --fs-body: clamp(1.0625rem, 0.875rem + 0.45vw, 1.25rem); /* 17-20px */
+
+  /* Motion and glow (SPEC §05): hover and focus glow of the nav, footer and stats */
+  --duration: 200ms;
+  --glow: 0 0 10px rgb(255 255 255 / 70%), 0 0 24px rgb(255 255 255 / 35%);
+}
+
+@media (min-width: 48em) {
+  :root {
+    --margin-x: 2rem; /* 32px */
+  }
+}
+
+@media (min-width: 80em) {
+  :root {
+    --margin-x: 3.1875rem; /* 51px */
+  }
+}
