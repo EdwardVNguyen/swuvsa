@@ -51,10 +51,12 @@ test.describe("poster", () => {
     const lcp = await page.evaluate(
       () =>
         new Promise<string | undefined>((resolve) => {
+          // The final LCP entry: the poster's may arrive after an earlier text candidate.
+          let last: (PerformanceEntry & { element?: Element | null }) | undefined;
           new PerformanceObserver((list) => {
-            const entries = list.getEntries() as (PerformanceEntry & { element?: Element | null })[];
-            resolve(entries.at(-1)?.element?.getAttribute("alt") ?? undefined);
+            last = list.getEntries().at(-1);
           }).observe({ type: "largest-contentful-paint", buffered: true });
+          setTimeout(() => resolve(last?.element?.getAttribute("alt") ?? last?.element?.outerHTML.slice(0, 80)), 1000);
         }),
     );
     expect(lcp).toBe(POSTER_ALT);

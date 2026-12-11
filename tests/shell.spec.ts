@@ -31,6 +31,9 @@ for (const route of discoverRoutes()) {
     test("loads no fonts from Google", async ({ page }) => {
       const google: string[] = [];
       page.on("request", (request) => {
+        // The homepage hero's YouTube player loads its own fonts (ADR-0002); only our pages count.
+        // Owner decision for #6: https://github.com/EdwardVNguyen/swuvsa/issues/6#issuecomment-7606673296
+        if (request.frame().url().startsWith("https://www.youtube-nocookie.com/")) return;
         if (/fonts\.(googleapis|gstatic)\.com/.test(request.url())) google.push(request.url());
       });
       await page.goto(route, { waitUntil: "networkidle" });
