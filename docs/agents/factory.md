@@ -4,7 +4,7 @@ This site is built by a software factory: agents claim issues, implement them, r
 
 - **Orchestrator**: one long-running session. Picks work, dispatches implementors and reviewers, merges, escalates.
 - **Implementor**: builds one issue in its own worktree with the mattpocock-skills `implement` skill, then opens a PR.
-- **Reviewer**: a fresh agent, never the implementor, that judges one PR with the `code-review` skill plus the visual check, and posts the verdict.
+- **Reviewer**: a fresh agent, never the implementor, that judges one PR with the `code-review` skill plus the visual check, and posts the verdict. Only for **reviewed issues** (see Orchestrator, step 3); every other PR gets the orchestrator's **gate check**.
 
 ## Shared rules
 
@@ -29,7 +29,7 @@ This site is built by a software factory: agents claim issues, implement them, r
 | `ready-for-human` | Parked until the owner acts. The factory never claims it. |
 | `needs-triage` | A follow-up (usually a spec mismatch) the owner should look at. |
 
-**The merge gate.** `main` accepts a squash merge only when the `ci` check is green and the `agent-review` commit status is `success` on the PR's current head commit. Only a reviewer posts `agent-review`, except for the orchestrator's carry-over after a clean rebase (see Orchestrator, step 5). Merges go through `gh pr merge --squash --auto`. A Claude Code hook rejects agent pushes to `main`, force-pushes to `main` and `gh pr merge --admin`; the owner may bypass, agents do not.
+**The merge gate.** `main` accepts a squash merge only when the `ci` check is green and the `agent-review` commit status is `success` on the PR's current head commit. `agent-review` is posted by the reviewer on a reviewed issue, and by the orchestrator after its gate check or a carry-over after a clean rebase (see Orchestrator, steps 3 and 5). Merges go through `gh pr merge --squash --auto`. A Claude Code hook rejects agent pushes to `main`, force-pushes to `main` and `gh pr merge --admin`; the owner may bypass, agents do not.
 
 **Escalation.** Park an issue for the owner when any of these is true:
 
@@ -53,8 +53,15 @@ Repeat until the stop condition in step 7 holds.
 
    Lowest issue number first.
 2. **Dispatch implementors** until 3 are running. Claim each issue first (`gh issue edit <n> --add-assignee @me`), create its worktree from `origin/main` on its branch, and hand the implementor the issue number, the worktree path and the instruction to follow **Implementor** below.
-3. **Dispatch a reviewer** for every PR whose `ci` check has finished and that has no verdict on its head commit, with the PR number, its worktree path and the instruction to follow **Reviewer** below. Use a fresh agent each round.
-4. **Act on verdicts.** On `failure`, send the review back to the implementor for another round; after the third failed round, escalate. On `success`, queue the PR for merging.
+3. **Judge each PR** whose `ci` check has finished and that has no verdict on its head commit. The implementor's `implement` skill has already run `code-review` on its own diff, so most PRs get a **gate check** by the orchestrator instead of a reviewer:
+   - `ci` is green on the head;
+   - the CI screenshots at 1366 and 390 px match the issue's reference PNGs side by side, except the issue's **Allowed differences**;
+   - **Spec mismatches & TODOs** reads complete and honest, and every **Outside owned files** entry is justified (skim that part of the diff).
+
+   Post `agent-review` with the description `round <k>: gate check passed` or `round <k>: gate check failed: <reason>`, and on failure comment the reason on the PR.
+
+   **Reviewed issues** get a fresh reviewer each round instead, with the PR number, its worktree path and the instruction to follow **Reviewer** below: PRs that change a CI gate (`lighthouserc.mjs`, `tests/axe.spec.ts`, `tests/shell.spec.ts`, `.github/`), deploy or infrastructure (`wrangler.jsonc`, #18), and any PR the gate check cannot settle.
+4. **Act on verdicts.** On `failure`, send the reason back to the implementor for another round; after the third failed round, escalate. On `success`, queue the PR for merging.
 5. **Merge one PR at a time.** If the branch is behind `main`, rebase it in its worktree and `git push --force-with-lease` to the branch.
    - If the rebase was clean, post `agent-review` = `success` on the new head with the description `carried over from <old-sha> after clean rebase`.
    - If you resolved conflicts by hand, dispatch a reviewer for the new head instead.
