@@ -1,0 +1,23 @@
+[
+  {
+    "id": "fixture-1",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-1.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-09T18:00:00+0000"
+  },
+  {
+    "id": "fixture-2",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-2.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-08T18:00:00+0000"
+  },
+  {
+    "id": "fixture-3",
+    "mediaType": "IMAGE",
+    "mediaUrl": "/instagram-fixture/post-3.webp",
+    "permalink": "https://www.instagram.com/swuvsa/",
+    "timestamp": "2026-01-07T18:00:00+0000"
+  }
+]

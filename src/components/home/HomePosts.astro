@@ -1,5 +1,489 @@
 ---
-// Stub (#2): filled by #9 (recent Posts carousel).
+// The recent Posts carousel (#9, SPEC §05 Campaigns carousel, §00.7). "Recent campaigns" is only the
+// heading; the items are Posts. The browser fetches /api/instagram once the section is near the
+// viewport (ADR-0001); the server-rendered slots already have their final size, so nothing shifts.
+import ChevronButton from "../ChevronButton.astro";
 ---
 
-<section aria-label="SWUVSA's recent campaigns"></section>
+<section class="posts" aria-labelledby="posts-heading" data-posts>
+  <div class="frame">
+    <h2 id="posts-heading">
+      <span class="l1">SWUVSA’S</span>
+      <span class="l2">RECENT</span>
+      <span class="l3">CAMPAIGNS</span>
+    </h2>
+    <div class="stage">
+      <section class="region" aria-roledescription="carousel" aria-label="Recent Instagram posts" data-region>
+        <p class="sr" aria-live="polite" data-status></p>
+        <ul class="track" data-track>
+          <li class="slide skeleton" data-slot="prev" aria-hidden="true"></li>
+          <li class="slide skeleton" data-slot="center" aria-hidden="true"></li>
+          <li class="slide skeleton" data-slot="next" aria-hidden="true"></li>
+        </ul>
+        <div class="controls" hidden data-controls>
+          <ChevronButton direction="prev" label="Previous post" data-prev />
+          <ChevronButton direction="next" label="Next post" data-next />
+          <span class="gap" aria-hidden="true"></span>
+          <div class="dots" data-dots></div>
+        </div>
+      </section>
+      <p class="fallback" hidden data-fallback>
+        <a href="https://www.instagram.com/swuvsa/" target="_blank" rel="noopener noreferrer">
+          Follow us on Instagram<span class="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import type { Post } from "../../lib/posts.ts";
+  import { SWIPE_THRESHOLD, isShown, postImage, slotFor, usablePosts, wrap } from "./posts/carousel.ts";
+
+  const root = document.querySelector<HTMLElement>("[data-posts]")!;
+  const q = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const region = q("[data-region]");
+  const track = q<HTMLUListElement>("[data-track]");
+  const status = q("[data-status]");
+  const controls = q("[data-controls]");
+  const dotsBox = q("[data-dots]");
+  const fallback = q("[data-fallback]");
+  const desktop = matchMedia("(min-width: 48em)");
+
+  let slides: HTMLLIElement[] = [];
+  let dots: HTMLButtonElement[] = [];
+  let current = 0;
+  let announce = false;
+  let swiped = false; // a swipe just ended: the click that follows it must not follow a link
+
+  function render(): void {
+    const n = slides.length;
+    const wide = desktop.matches;
+    slides.forEach((slide, i) => {
+      const slot = slotFor(i, current, n);
+      const shown = !wide || isShown(slot);
+      const link = slide.querySelector("a")!;
+      slide.dataset.slot = slot;
+      if (shown) slide.removeAttribute("aria-hidden");
+      else slide.setAttribute("aria-hidden", "true");
+      link.tabIndex = shown ? 0 : -1;
+      const where = `Post ${i + 1} of ${n}`;
+      link.setAttribute(
+        "aria-label",
+        wide && slot !== "center" ? `${where}, show this post` : `${where}, open on Instagram (opens in a new tab)`,
+      );
+    });
+    dots.forEach((dot, i) => {
+      if (i === current) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    });
+    if (announce) status.textContent = `Post ${current + 1} of ${n}`;
+  }
+
+  function go(i: number): void {
+    announce = true;
+    current = wrap(i, slides.length);
+    render();
+  }
+
+  function slideFor(post: Post, i: number, n: number): HTMLLIElement {
+    const li = document.createElement("li");
+    li.className = "slide";
+    const group = document.createElement("div");
+    group.className = "group";
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-roledescription", "slide");
+    group.setAttribute("aria-label", `${i + 1} of ${n}`);
+    const link = document.createElement("a");
+    link.href = post.permalink;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.draggable = false;
+    const img = document.createElement("img");
+    img.src = postImage(post)!;
+    img.alt = "";
+    img.draggable = false;
+    img.loading = i < 3 ? "eager" : "lazy";
+    img.decoding = "async";
+    link.append(img);
+    group.append(link);
+    li.append(group);
+    // A side card comes to the middle; the middle card follows its link. A swipe never clicks.
+    link.addEventListener("click", (event) => {
+      if (swiped) {
+        event.preventDefault();
+        swiped = false;
+      } else if (desktop.matches && li.dataset.slot !== "center") {
+        event.preventDefault();
+        go(i);
+      }
+    });
+    return li;
+  }
+
+  function showFallback(): void {
+    region.hidden = true;
+    fallback.hidden = false;
+  }
+
+  let startX: number | null = null;
+  region.addEventListener("pointerdown", (event) => {
+    if (event.button === 0 && desktop.matches) {
+      startX = event.clientX;
+      swiped = false;
+    }
+  });
+  // On the document, so a drag released outside the region still ends (never leaves a stale start).
+  document.addEventListener("pointerup", (event) => {
+    if (startX === null) return;
+    const dx = event.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > SWIPE_THRESHOLD) {
+      swiped = true;
+      go(current + (dx < 0 ? 1 : -1));
+    }
+  });
+  document.addEventListener("pointercancel", () => (startX = null));
+
+  q("[data-prev]").addEventListener("click", () => go(current - 1));
+  q("[data-next]").addEventListener("click", () => go(current + 1));
+  desktop.addEventListener("change", render);
+
+  async function load(): Promise<void> {
+    let posts: Post[] = [];
+    try {
+      const response = await fetch("/api/instagram");
+      if (response.ok) posts = usablePosts(await response.json());
+    } catch {
+      // A failed request shows the Instagram link below.
+    }
+    if (posts.length === 0) return showFallback();
+    const n = posts.length;
+    slides = posts.map((post, i) => slideFor(post, i, n));
+    track.replaceChildren(...slides);
+    if (n > 1) {
+      dots = posts.map((_, i) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "dot";
+        dot.setAttribute("aria-label", `Show post ${i + 1}`);
+        dot.append(document.createElement("span"));
+        dot.addEventListener("click", () => go(i));
+        return dot;
+      });
+      dotsBox.replaceChildren(...dots);
+      controls.hidden = false;
+    }
+    render();
+  }
+
+  // Fetch once the section is about one viewport away.
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        void load();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    observer.observe(root);
+  } else {
+    void load();
+  }
+</script>
+
+<!-- Global, nested under .posts: the cards and dots are created by the script, so Astro's scoped styles would miss them. -->
+<style is:global>
+.posts {
+  background: var(--slate);
+  --fs-posts: clamp(1.875rem, 1rem + 2.93vw, 3.5rem);
+
+  .frame {
+    position: relative;
+    max-width: 96rem;
+    margin-inline: auto;
+    padding: 3.5rem 0;
+    container-type: inline-size;
+  }
+
+  h2 {
+    position: relative;
+    padding-inline: var(--margin-x);
+    font-weight: 700;
+    letter-spacing: 0.006em;
+  }
+
+  h2 span {
+    display: block;
+  }
+
+  .l1 {
+    font-size: 2.25rem;
+    line-height: 1.2;
+  }
+
+  .l2 {
+    font-size: 2rem;
+    line-height: 1.25;
+  }
+
+  .l3 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+  }
+
+  .stage {
+    position: relative;
+    margin-top: 1.75rem;
+    min-height: 23rem;
+  }
+
+  .region {
+    min-height: 23rem;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Mobile: a native scroll-snap strip of 240 × 360 cards. */
+  .track {
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: 0 var(--margin-x) 0.5rem;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--margin-x);
+  }
+
+  .slide {
+    flex: none;
+    width: 15rem;
+    height: 22.5rem;
+    scroll-snap-align: start;
+  }
+
+  .group,
+  .group a {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .group img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  .skeleton {
+    background: #3a4143;
+  }
+
+  .controls {
+    display: none;
+  }
+
+  .fallback {
+    display: flex;
+    min-height: 22.5rem;
+    align-items: center;
+    padding-inline: var(--margin-x);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .fallback[hidden],
+  .region[hidden],
+  .controls[hidden] {
+    display: none;
+  }
+
+  .fallback a {
+    display: inline-flex;
+    min-height: var(--tap);
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  @media (min-width: 48em) {
+    .frame {
+      height: 42.9cqw;
+      padding: 0;
+    }
+
+    h2 {
+      position: absolute;
+      left: 3.7cqw;
+      top: 10cqw;
+      width: 24.5cqw;
+      padding: 0;
+      text-align: right;
+      letter-spacing: 0.083em;
+    }
+
+    .l1 {
+      font-size: var(--fs-posts);
+      line-height: 1.23;
+    }
+
+    .l2 {
+      font-size: calc(var(--fs-posts) * 0.87);
+      line-height: 1.29;
+    }
+
+    .l3 {
+      font-size: calc(var(--fs-posts) * 0.46);
+      line-height: 1.2;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0 3.7cqw 0 29cqw;
+      margin: 0;
+      min-height: 0;
+    }
+
+    .region {
+      position: absolute;
+      inset: 0;
+      min-height: 0;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .track {
+      display: block;
+      position: absolute;
+      inset: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .slide {
+      position: absolute;
+      top: 4.7cqw;
+      width: 15.8cqw;
+      height: 31.3cqw;
+      transition:
+        left 450ms ease,
+        width 450ms ease,
+        opacity 450ms ease;
+    }
+
+    .slide[data-slot="center"] {
+      left: 21cqw;
+      width: 24.3cqw;
+      z-index: 3;
+    }
+
+    .slide[data-slot="next"] {
+      left: 49.5cqw;
+      z-index: 2;
+    }
+
+    .slide[data-slot="prev"] {
+      left: 2cqw;
+      z-index: 2;
+    }
+
+    .slide[data-slot="after"] {
+      left: 69.3cqw;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .slide[data-slot="before"] {
+      left: -17.8cqw;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .group a:focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 3px;
+    }
+
+    .controls {
+      position: absolute;
+      left: calc(18.75cqw - 6rem);
+      top: 37cqw;
+      display: flex;
+      align-items: center;
+    }
+
+    .controls[hidden] {
+      display: none;
+    }
+
+    .gap {
+      width: 0.5rem;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+    }
+
+    .fallback {
+      position: absolute;
+      inset: 0;
+      justify-content: center;
+      padding: 0;
+      font-size: 1.5rem;
+    }
+  }
+
+  .dots .dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.2cqw;
+    height: 3.2cqw;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .dots .dot:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: -6px;
+  }
+
+  .dots .dot span {
+    display: block;
+    width: 0.8cqw;
+    height: 0.8cqw;
+    min-width: 0.5rem;
+    min-height: 0.5rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 35%);
+  }
+
+  .dots .dot[aria-current="true"] span {
+    background: var(--white);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide {
+      transition: none;
+    }
+  }
+}
+</style>
