@@ -1,78 +1,275 @@
 ---
-// Stub (#2): the footer landmark and its two labelled link columns. #5 builds the real
-// footer and switches the links to src/lib/site.ts.
-const columns = [
-  {
-    label: "What we do",
-    links: [
-      { href: "/#about", label: "About Us" },
-      { href: "/events", label: "Events" },
-    ],
-  },
-  {
-    label: "Resources",
-    links: [
-      { href: "/partner-schools", label: "Partner Schools" },
-      {
-        href: "https://docs.google.com/document/d/161rxxLj5513rF7U3Jo0xS7XygnofwD1KWAtKaIt1z3k/edit?usp=sharing",
-        label: "Constitution",
-        external: true,
-      },
-      { href: "/executive-board", label: "Executive Board" },
-      { href: "/cpp", label: "CPP" },
-    ],
-  },
-];
+// The footer on every page (SPEC §05 Footer, §00.7): lotus mark and wordmark linking home,
+// the "What we do" and "Resources" link columns, Stay Connected! (email and social icons)
+// and the bottom line. Links come from src/lib/site.ts. Below 48em the mobile layout stacks
+// logo, columns, Stay Connected!. On desktop, column widths and side padding are the design's
+// cqw of its 1366 px frame; type and the spacing around it are rem clamp()s (SPEC §00.3)
+// whose middle terms reproduce the design's cqw sizes at 1366 px.
+import { Image } from "astro:assets";
+import footerLotus from "../assets/brand/footer-lotus.png";
+import { email, footerColumns } from "../lib/site";
+import FooterColumn from "./footer/FooterColumn.astro";
+import SocialLinks from "./footer/SocialLinks.astro";
+
+const year = new Date().getFullYear();
 ---
 
-<footer>
-  <div class="container">
-    {
-      columns.map(({ label, links }) => (
-        <nav aria-label={label}>
-          <ul>
-            {links.map(({ href, label, external }) => (
-              <li>
-                <a
-                  class="glow"
-                  href={href}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noopener noreferrer" : undefined}
-                >
-                  {label}
-                  {external && <span class="visually-hidden"> (opens in a new tab)</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ))
-    }
+<footer class="footer">
+  <div class="frame">
+    <div class="inner">
+      <div class="grid">
+        <!-- The name starts with the visible wordmark, so it contains the visible label (WCAG 2.5.3) -->
+        <a class="home" href="/" aria-label="SOUTHWEST IS THE BEST, home">
+          <Image
+            src={footerLotus}
+            alt=""
+            widths={[100, 200, 300, 400]}
+            sizes="(min-width: 85.375rem) 197px, (min-width: 48em) 14.4vw, 100px"
+          />
+          <span class="wordmark">
+            <span class="wordmark-top">SOUTHWEST</span>{" "}
+            <span class="wordmark-bottom">IS THE BEST</span>
+          </span>
+        </a>
+
+        {footerColumns.map((column) => <FooterColumn column={column} />)}
+
+        <div class="connect">
+          <h2 class="footer-heading">Stay Connected!</h2>
+          <p class="footer-link email">
+            email: <a class="footer-link glow" href={`mailto:${email}`}>{email}</a>
+          </p>
+          <SocialLinks />
+        </div>
+      </div>
+
+      <p class="legal">The Southwest Union of Vietnamese Student Associations © {year}</p>
+    </div>
   </div>
 </footer>
 
 <style>
-  footer {
+  .footer {
+    /* The design files' footer link color, and the size and spacing of stacked footer links */
+    --footer-link: #d0d3d4;
+    --link-size: 1rem;
+    --link-line: 1.6;
+    --link-gap: 0.375rem;
+    /* Desktop spacing around text: the design's 0.8cqw (11 px at 1366 px) */
+    --gap-s: 0.5rem;
+
+    position: relative;
+    z-index: 1;
     border-top: var(--hairline) solid rgb(255 255 255 / 18%);
+    background: var(--ink);
+    box-shadow: 0 -4px 22px rgb(255 255 255 / 12%);
   }
 
-  .container {
+  /* The design's 1366 px frame; desktop column widths and side padding are cqw of it */
+  .frame {
+    container-type: inline-size;
+    max-width: 85.375rem;
+    margin-inline: auto;
+  }
+
+  .inner {
+    padding: 3rem var(--margin-x) 2.5rem;
+  }
+
+  /*
+   * The two link columns side by side, down to 320 px; one column when they no longer fit
+   * (large text, 200% zoom). The 34% floor keeps it from ever making three.
+   */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6rem, 34%)), 1fr));
+    gap: 2.25rem 1.5rem;
+    align-items: start;
+  }
+
+  .home {
     display: flex;
-    flex-wrap: wrap;
-    gap: 1rem var(--nav-gap);
-    padding-block: 2rem;
+    flex-direction: column;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-self: start;
+    gap: 0.625rem;
+  }
+
+  .home:hover {
+    text-decoration: none;
+  }
+
+  .home :global(img) {
+    width: 6.25rem;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .wordmark {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-family: var(--font-body);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .wordmark-top {
+    font-size: 1.25rem;
+  }
+
+  .wordmark-bottom {
+    font-size: 0.9375rem;
+    font-style: italic;
+  }
+
+  .connect {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    gap: var(--link-gap);
+  }
+
+  .footer :global(.footer-heading) {
+    margin-bottom: 0.25rem;
     font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  /*
+   * Links keep the design's line positions while their targets are at least --tap square: a
+   * negative block margin (--pull-full) pulls the taller target back to the line's height.
+   * Between two links the pull stops at half the gap (--pull), so their targets never
+   * overlap; where the design's pitch is under --tap (mobile) the links spread to --tap.
+   */
+  .footer :global(.footer-link) {
+    --pull-full: min(0px, (var(--link-line) * 1em - var(--tap)) / 2);
+    --pull: max(var(--pull-full), var(--link-gap) / -2);
+
+    color: var(--footer-link);
+    font-family: var(--font-display);
+    font-size: var(--link-size);
     font-weight: 500;
+    line-height: var(--link-line);
   }
 
-  ul {
-    padding: 0;
-    list-style: none;
-  }
-
-  a {
+  .footer :global(a.footer-link) {
     display: inline-flex;
     align-items: center;
+    min-width: var(--tap);
     min-height: var(--tap);
+    margin-block: var(--pull);
+    transition:
+      color var(--duration) ease,
+      text-shadow var(--duration) ease;
+  }
+
+  .footer :global(li:first-child > a.footer-link) {
+    margin-top: var(--pull-full);
+  }
+
+  .footer :global(li:last-child > a.footer-link) {
+    margin-bottom: var(--pull-full);
+  }
+
+  .footer :global(a.footer-link:hover),
+  .footer :global(a.footer-link:focus-visible) {
+    color: var(--white);
+  }
+
+  /* The email line holds an inline target, so the line takes the pull instead of the link */
+  .email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.25em;
+    margin-block: var(--pull-full);
+  }
+
+  .email a.footer-link {
+    margin-block: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .legal {
+    margin-top: 2.25rem;
+    padding-top: 0.5rem;
+    color: var(--muted);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.7;
+    letter-spacing: 0.22em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 48em) {
+    .footer {
+      --link-size: var(--fs-nav); /* 15-23 px, the design's 1.68cqw */
+      --link-line: 1.4;
+      --link-gap: clamp(0.375rem, 0.25rem + 0.71vw, 0.875rem); /* 1cqw, 14 px */
+      --gap-s: clamp(0.5rem, 0.25rem + 0.5vw, 0.6875rem); /* 0.8cqw, 11 px */
+    }
+
+    .inner {
+      /* The desktop design draws its top rule inside the padding, so the border comes off it */
+      padding: calc(clamp(2.5rem, 0.5rem + 4.4vw, 4.25rem) - var(--hairline)) 5cqw
+        clamp(2.5rem, 0.5rem + 3.9vw, 3.8125rem);
+    }
+
+    .grid {
+      grid-template-columns: 14.4cqw minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 5cqw;
+    }
+
+    .home {
+      grid-column: auto;
+      gap: var(--gap-s);
+    }
+
+    .home :global(img) {
+      width: 14.4cqw;
+    }
+
+    .wordmark-top {
+      font-size: clamp(1rem, 0.5rem + 1.414vw, 1.75rem); /* 2cqw, 27 px */
+    }
+
+    .wordmark-bottom {
+      font-size: clamp(0.75rem, 0.5rem + 0.914vw, 1.3125rem); /* 1.5cqw, 20.5 px */
+    }
+
+    .connect {
+      grid-column: auto;
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .email {
+      justify-content: flex-end;
+    }
+
+    .footer :global(.footer-heading) {
+      margin-bottom: clamp(0.25rem, 0.125rem + 0.25vw, 0.375rem); /* 0.4cqw */
+      font-size: clamp(1.25rem, 0.5rem + 1.61vw, 1.875rem); /* 2.2cqw, 30 px */
+    }
+
+    .legal {
+      margin-top: clamp(2.25rem, 0.5rem + 3.9vw, 3.8125rem); /* 4.5cqw, 61 px */
+      padding-top: 0;
+      font-size: clamp(0.75rem, 0.5rem + 0.513vw, 0.9375rem); /* 1.1cqw, 15 px */
+      letter-spacing: 0.3em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer :global(a.footer-link) {
+      transition: none;
+    }
   }
 </style>
