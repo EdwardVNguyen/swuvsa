@@ -106,7 +106,7 @@ function playStats(layout: HTMLElement, statsList: HTMLElement): void {
         stat.style.removeProperty("opacity");
         stat.style.removeProperty("transform");
         for (const el of lit) el.style.removeProperty("opacity");
-        for (const el of counts) el.textContent = String(value);
+        for (const el of counts) el.dataset.text = String(value);
       }
       layout.dataset.revealed = "";
       return;
@@ -116,7 +116,7 @@ function playStats(layout: HTMLElement, statsList: HTMLElement): void {
       stat.style.opacity = String(opacity);
       stat.style.transform = `translateY(calc(var(--rise) * ${(1 - progress).toFixed(4)}))`;
       for (const el of lit) el.style.opacity = progress.toFixed(4);
-      for (const el of counts) el.textContent = String(count(value));
+      for (const el of counts) el.dataset.text = String(count(value));
     });
     requestAnimationFrame(frame);
   };

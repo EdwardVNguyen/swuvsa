@@ -45,7 +45,7 @@ test.describe("statement heading", () => {
   test("starts typing once about a quarter of the section is in view, then types it all in 2.5 s", async ({ page }) => {
     await pushStatementDown(page);
     await page.goto("/");
-    await expect(page.locator(".caret").first()).toHaveClass(/is-current/);
+    await expect(page.locator(".heading .caret").first()).toHaveClass(/is-current/);
 
     // 15% of the viewport showing the section: not yet.
     await scrollTopTo(page, ".statement", 0.85);
@@ -60,8 +60,8 @@ test.describe("statement heading", () => {
     // It runs on its own wherever the reader scrolls.
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(() => typedCount(page), { timeout: 4000 }).toBe(19);
-    await expect(page.locator(".caret.is-current")).toHaveCount(1);
-    const end = page.locator(".caret-end");
+    await expect(page.locator(".heading .caret.is-current")).toHaveCount(1);
+    const end = page.locator(".heading .caret-end");
     await expect(end).toHaveClass(/is-current/);
     expect(await end.evaluate((el) => getComputedStyle(el).animationName)).toBe("blink");
   });
@@ -75,7 +75,7 @@ test.describe("stats", () => {
     const read = await groups.evaluateAll((divs) =>
       divs.map((div) => {
         const value = div.querySelector("dt .visually-hidden")!.textContent!.trim();
-        const label = div.querySelector("dd .lit")!.textContent!.trim();
+        const label = div.querySelector("dd .visually-hidden")!.textContent!.trim();
         return `${value} ${label}`;
       }),
     );
@@ -97,7 +97,7 @@ test.describe("stats", () => {
     await scrollTopTo(page, ".stats", 0.75);
     await expect(page.locator("[data-statement]")).toHaveAttribute("data-revealed", "", { timeout: 4000 });
     expect(await opacities()).toEqual([1, 1, 1]);
-    await expect(page.locator(".stat .lit[data-count]")).toHaveText(["4", "6", "1"]);
+    expect(await page.locator(".stat .lit[data-count]").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.text))).toEqual(["4", "6", "1"]);
     // Transforms are gone at the end, so the labels sit where they were reserved.
     expect(await labelLefts()).toEqual(before);
   });
@@ -112,12 +112,12 @@ test.describe("reduced motion", () => {
     expect(charOpacities).toHaveLength(19);
     expect(new Set(charOpacities)).toEqual(new Set(["1"]));
 
-    const end = page.locator(".caret-end");
+    const end = page.locator(".heading .caret-end");
     expect(await end.evaluate((el) => [getComputedStyle(el).opacity, getComputedStyle(el).animationName])).toEqual(["1", "none"]);
 
     const stats = await page.locator(".stat").evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
     expect(stats).toEqual(["1", "1", "1"]);
-    await expect(page.locator(".stat .lit[data-count]")).toHaveText(["4", "6", "1"]);
+    expect(await page.locator(".stat .lit[data-count]").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.text))).toEqual(["4", "6", "1"]);
 
     const ball = page.locator(".ball");
     const restY = await ball.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
@@ -181,11 +181,11 @@ test("at a 24 px default font the moving ball never touches the text", async ({ 
         .filter((el) => {
           const range = document.createRange();
           range.selectNodeContents(el);
-          const t = el.tagName === "IMG" ? el.getBoundingClientRect() : range.getBoundingClientRect();
+          const t = el.matches("img, .lit") ? el.getBoundingClientRect() : range.getBoundingClientRect();
           const r = el.getBoundingClientRect();
           return b.left < t.right && t.left < b.right && b.top < r.bottom && r.top < b.bottom;
         })
-        .map((el) => el.textContent || el.tagName);
+        .map((el) => el.textContent || (el as HTMLElement).dataset.text || el.tagName);
     });
     problems.push(...hits.map((hit) => `at scroll ${y}: ball over ${hit}`));
   }
@@ -209,7 +209,7 @@ function findOverlaps(): string[] {
     const r = el.getBoundingClientRect();
     const half = 0.35 * parseFloat(getComputedStyle(el).fontSize);
     const middle = (r.top + r.bottom) / 2;
-    return { ...text(el, name), top: middle - half, bottom: middle + half };
+    return { ...box(name, r), top: middle - half, bottom: middle + half };
   };
   const visible = (el: Element) => getComputedStyle(el).display !== "none";
   const q = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
@@ -218,7 +218,7 @@ function findOverlaps(): string[] {
   const lines = q(".line").filter(visible).map((el, i) => box(`line ${i + 1}`, el.getBoundingClientRect()));
   const legal = q(".legal p").map((el, i) => text(el, `legal ${i + 1}`));
   const mountain = box("mountain", document.querySelector(".mountain img")!.getBoundingClientRect());
-  const labels = q(".stat-label .lit").map((el, i) => text(el, `label ${i + 1}`));
+  const labels = q(".stat-label .lit").map((el, i) => box(`label ${i + 1}`, el.getBoundingClientRect()));
   const numerals = q(".numeral .lit").map((el, i) => ink(el, `numeral ${i + 1}`));
   const ball = box("ball", document.querySelector(".ball")!.getBoundingClientRect());
 

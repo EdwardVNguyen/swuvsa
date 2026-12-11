@@ -47,20 +47,15 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
               <dt class="stat-value">
                 <span class="visually-hidden">{value}</span>
                 <span class="numeral" aria-hidden="true">
-                  <span class="reserve">{value}</span>
-                  <span class="dim" data-count>
-                    {value}
-                  </span>
-                  <span class="lit" data-count>
-                    {value}
-                  </span>
+                  <span class="reserve" data-text={value} />
+                  <span class="dim" data-count data-text={value} />
+                  <span class="lit" data-count data-text={value} />
                 </span>
               </dt>
               <dd class="stat-label">
-                <span class="dim" aria-hidden="true">
-                  {label}
-                </span>
-                <span class="lit">{label}</span>
+                <span class="visually-hidden">{label}</span>
+                <span class="dim" aria-hidden="true" data-text={label} />
+                <span class="lit" aria-hidden="true" data-text={label} />
               </dd>
             </div>
           ))
@@ -287,6 +282,13 @@ const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a
     margin-top: 0.8cqw;
     font-size: var(--fs-label);
     line-height: 1.15;
+  }
+
+  /* The stats' text for assistive tech is in the visually hidden spans. What shows is drawn
+     from data-text: decorative copies that fade and count up, so the in-between frames of the
+     reveal are not read as text (or checked for contrast) while they are half transparent. */
+  [data-text]::before {
+    content: attr(data-text);
   }
 
   /* The final value reserves the width; the gray and lit copies stack in the same cell */
