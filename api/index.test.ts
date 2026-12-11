@@ -19,9 +19,9 @@ describe("api router", () => {
   });
 
   it("routes /api/contact to the contact handler", async () => {
-    const response = await request("/api/contact", { method: "POST", body: "{}" });
-    expect(response.status).toBe(501);
-    expect(await response.json()).toEqual({ error: "Not implemented" });
+    const response = await request("/api/contact", { method: "GET" });
+    expect(response.status).toBe(405);
+    expect(await response.json()).toEqual({ ok: false, error: "Use POST." });
   });
 
   it("answers unknown /api paths with 404 JSON", async () => {

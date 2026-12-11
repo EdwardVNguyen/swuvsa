@@ -4,5 +4,5 @@ IG_TOKEN=
 IG_USER_ID=
 # Resend, used by /api/contact to send mail.
 RESEND_API_KEY=
-# Cloudflare Turnstile secret key, used by /api/contact.
-TURNSTILE_SECRET=
+# Cloudflare Turnstile secret key, used by /api/contact. Locally, Turnstile's always-pass test secret.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
