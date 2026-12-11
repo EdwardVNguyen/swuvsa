@@ -14,10 +14,11 @@ export default {
       // The same Chromium Playwright uses, locally and in CI.
       chromePath: chromium.executablePath(),
       settings: {
-        chromeFlags: "--headless=new --no-sandbox",
-        // The homepage hero's YouTube embed (ADR-0002) loads after LCP; blocking its host keeps
-        // the script budget on first-party scripts. Owner decision for #6: https://github.com/EdwardVNguyen/swuvsa/issues/6#issuecomment-7606673296
-        blockedUrlPatterns: ["*youtube-nocookie.com*"],
+        // The homepage hero's YouTube embed (ADR-0002) loads after LCP; making its host
+        // unresolvable keeps the script budget on first-party scripts. A host rule, because
+        // Lighthouse's blockedUrlPatterns does not reach the embed's out-of-process frame.
+        // Owner decision for #6: https://github.com/EdwardVNguyen/swuvsa/issues/6#issuecomment-7606673296
+        chromeFlags: '--headless=new --no-sandbox --host-resolver-rules="MAP www.youtube-nocookie.com ~NOTFOUND"',
       },
     },
     assert: {
