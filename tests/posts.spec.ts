@@ -47,6 +47,7 @@ test("the carousel is a labelled region of slides numbered '3 of 9' with a polit
     "aria-roledescription",
     "carousel",
   );
+  await expect(slides(page)).toHaveCount(9);
   const labels = await slides(page).evaluateAll((els) =>
     els.map((e) => e.getAttribute("aria-label")),
   );
@@ -142,6 +143,7 @@ test.describe("desktop", () => {
     await expect(
       carousel(page).getByRole("button", { name: /^Show post / }),
     ).toHaveCount(9);
+    await expect(slides(page)).toHaveCount(9);
     const hidden = await slides(page).evaluateAll((els) =>
       els
         .filter((e) => e.closest("li")!.getAttribute("aria-hidden") === "true")
@@ -241,6 +243,7 @@ test.describe("mobile", () => {
     page,
   }) => {
     await open(page, fixture("nine"));
+    await expect(slides(page)).toHaveCount(9);
     const track = carousel(page).locator("ul");
     await expect(track).toHaveCSS("scroll-snap-type", "x mandatory");
     expect(await track.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
