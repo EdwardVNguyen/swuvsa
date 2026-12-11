@@ -4,13 +4,12 @@ import { discoverRoutes } from "./routes.ts";
 
 const pages = discoverRoutes().filter((route) => route !== "/404");
 
-test("the sitemap lists exactly the built routes, not /404", async ({ request, baseURL }) => {
+test("the sitemap lists exactly the built routes, not /404", async ({ request }) => {
   const index = await request.get("/sitemap-index.xml");
   expect(index.status()).toBe(200);
   const sitemap = await (await request.get("/sitemap-0.xml")).text();
   const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, loc]) => new URL(loc).pathname).sort();
   expect(paths).toEqual(pages);
-  expect(baseURL).toBeTruthy();
 });
 
 test("robots.txt allows crawling and names the sitemap", async ({ request }) => {

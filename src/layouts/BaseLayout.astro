@@ -13,10 +13,10 @@ interface Props {
   /** The white glow under the header (SPEC §05 Nav link); on for the Homepage only. */
   headerGlow?: boolean;
   /** Canonical link and `og:url`; off for the 404 page, which has no URL of its own. */
-  canonical?: boolean;
+  emitCanonical?: boolean;
 }
 
-const { title, description, headerGlow = false, canonical: withCanonical = true } = Astro.props;
+const { title, description, headerGlow = false, emitCanonical = true } = Astro.props;
 
 const fullTitle = `${title} | SWUVSA`;
 const canonical = new URL(pagePath(Astro.url.pathname), Astro.site).href;
@@ -30,7 +30,7 @@ const ogImage = new URL("/og.png", Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {withCanonical && <link rel="canonical" href={canonical} />}
+    {emitCanonical && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#111516" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -39,7 +39,7 @@ const ogImage = new URL("/og.png", Astro.site).href;
     <meta property="og:site_name" content="SWUVSA" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    {withCanonical && <meta property="og:url" content={canonical} />}
+    {emitCanonical && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
