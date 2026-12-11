@@ -1,0 +1,29 @@
+---
+// One word of the typed statement: each character with the caret that stands just before it,
+// plus the caret after the last word. Styled by HomeStatement.astro (:global) and played by statement.ts.
+interface Props {
+  word: string;
+  /** Classes for placing the word in the statement grid. */
+  class: string;
+  /** The first word: its first caret shows before typing starts. */
+  first?: boolean;
+  /** The last word: the caret after it stays once typing is done. */
+  last?: boolean;
+  /** Hide from assistive tech (the full sentence is in the h1 already). */
+  hidden?: boolean;
+}
+
+const { word, class: className, first = false, last = false, hidden = false } = Astro.props;
+---
+
+<span class={className} aria-hidden={hidden ? "true" : undefined}>
+  {
+    [...word].map((char, i) => (
+      <>
+        <span class:list={["caret", { "is-current": first && i === 0 }]} />
+        <span class="char">{char}</span>
+      </>
+    ))
+  }
+  {last && <span class="caret caret-end" />}
+</span>

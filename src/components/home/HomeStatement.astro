@@ -1,7 +1,503 @@
 ---
-// Stub (#2): filled by #7 (statement, stats and intro animation). The page's only h1.
+// Homepage section 3 (SPEC §04 row 3): the "SOUTH WEST IS THE BEST." statement, the legal
+// lines, the mountain graphic and the stats, with the intro animation of SPEC §07.
+// The mockup positions all of this absolutely; here it is one grid in normal flow, and the
+// line segments and the ball sit in their own column, sized by the rows of text beside them.
+// The markup is the final state; ./statement/statement.ts plays the animation when motion is allowed.
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import mountain from "../../assets/home/intro-mountain.svg";
+import TypedWord from "./statement/TypedWord.astro";
+
+const STATEMENT = "SOUTH WEST IS THE BEST.";
+
+const [south, west, ...isTheBest] = STATEMENT.split(" ");
+
+const stats = (await getCollection("homeStats")).map(({ data }) => data).sort((a, b) => a.order - b.order);
 ---
 
-<section aria-labelledby="statement-heading">
-  <h1 id="statement-heading" class="container">SOUTH WEST IS THE BEST.</h1>
+<section class="statement" aria-labelledby="statement-heading">
+  <div class="frame">
+    <div class="layout" data-statement>
+      <div class="line line-top" aria-hidden="true" data-line-top></div>
+      <div class="ball" aria-hidden="true" data-ball></div>
+
+      <h1 id="statement-heading" class="heading">
+        <span class="visually-hidden">{STATEMENT}</span>
+        <TypedWord word={south!} class="word word-1" first hidden />
+        <TypedWord word={west!} class="word word-2" hidden />
+        <span class="is-the-best" aria-hidden="true">
+          {isTheBest.map((word, i) => <TypedWord word={word} class={`word word-${i + 3}`} last={i === isTheBest.length - 1} />)}
+        </span>
+      </h1>
+
+      <div class="line line-mid" aria-hidden="true" data-line-mid></div>
+      <div class="legal">
+        <p class="legal-copyright">© SWUVSA 2026</p>
+        <p class="legal-status">501(c)(3) Nonprofit</p>
+      </div>
+      <div class="mountain">
+        <Image src={mountain} alt="" />
+      </div>
+
+      <dl class="stats" data-stats>
+        {
+          stats.map(({ value, label }) => (
+            <div class="stat" data-stat={value}>
+              <dt class="stat-value">
+                <span class="visually-hidden">{value}</span>
+                <span class="numeral" aria-hidden="true">
+                  <span class="reserve" data-text={value} />
+                  <span class="dim" data-count data-text={value} />
+                  <span class="lit" data-count data-text={value} />
+                </span>
+              </dt>
+              <dd class="stat-label">
+                <span class="visually-hidden">{label}</span>
+                <span class="dim" aria-hidden="true" data-text={label} />
+                <span class="lit" aria-hidden="true" data-text={label} />
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div class="line line-bottom" aria-hidden="true"></div>
+    </div>
+  </div>
 </section>
+
+<script>
+  import { initStatement } from "./statement/statement.ts";
+
+  for (const layout of document.querySelectorAll<HTMLElement>("[data-statement]")) initStatement(layout);
+</script>
+
+<style>
+  /*
+   * Values from the statement section of Homepage.dc.html (desktop, 1366 px frame) and
+   * Homepage-Mobile.dc.html (390 px frame, 560 px max). The mockup's cqw become cqw of .frame
+   * for layout proportions; type sizes follow SPEC §02 and §06 with a rem term, so they grow
+   * with the reader's font size.
+   */
+  .statement {
+    background: var(--charcoal);
+  }
+
+  .frame {
+    max-width: 560px;
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+
+  .layout {
+    /* Mobile (SPEC §06, under 48em) */
+    --fs-statement: clamp(1.5rem, 1rem + 4.9cqw, 2.75rem); /* 9% of the frame at 390 px: 35px */
+    --fs-numeral: clamp(4rem, 1rem + 27.9cqw, 10.75rem); /* 32% at 390 px: 125px */
+    --fs-label: clamp(1.125rem, 1rem + 2.3cqw, 1.875rem); /* 6.4% at 390 px: 25px */
+    --south-top: 8cqw;
+    --ball: 1.2188rem; /* 19.5px */
+    /* SOUTH never comes closer to the line than the ball's edge, plus a little air */
+    --ball-clearance: calc(var(--ball) / 2 + 0.25rem);
+    --rise: 4cqw;
+    --ball-fade: 30; /* px of scroll; read by statement.ts */
+    --stat-glow: 0 0 11.7px rgb(255 255 255 / 55%), 0 0 32.8px rgb(255 255 255 / 28%);
+
+    position: relative; /* offsetParent for the measurements in statement.ts */
+    display: grid;
+    /* The line sits at 40% (31.4% on desktop). The column right of it never gets narrower than
+       SOUTH: with large text the columns on the left give way and the line moves left. */
+    grid-template-columns:
+      minmax(0, 28fr) [is-start] minmax(0, 12fr) [line] var(--hairline) minmax(var(--ball-clearance), 4fr)
+      [south-start] minmax(max-content, 56fr);
+    padding-bottom: 14.2cqw;
+  }
+
+  /* Line segments and the ball share one 1px column */
+  .line {
+    grid-column: line;
+    background: var(--white);
+  }
+
+  .line-top {
+    grid-row: 1 / 3;
+    margin-bottom: -1.05cqw; /* ends just below WEST */
+  }
+
+  .line-mid {
+    grid-row: 4;
+    margin-top: 5.65cqw;
+  }
+
+  .line-bottom {
+    display: none;
+  }
+
+  /* At rest level with the top of SOUTH: SOUTH's top margin plus 0.17em of the statement type */
+  .ball {
+    grid-row: 1;
+    grid-column: line;
+    justify-self: unsafe center;
+    align-self: start;
+    z-index: 1;
+    width: var(--ball);
+    height: var(--ball);
+    margin-top: calc(var(--south-top) + 0.17 * var(--fs-statement) - var(--ball) / 2);
+    border-radius: 50%;
+    background: var(--white);
+    will-change: transform, opacity;
+  }
+
+  /* The statement: a subgrid over the first three rows */
+  .heading {
+    grid-row: 1 / 4;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    font-size: var(--fs-statement);
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .heading :global(.word) {
+    display: block;
+    white-space: pre;
+  }
+
+  .heading :global(.word-1) {
+    grid-row: 1;
+    grid-column: south-start;
+    margin-top: var(--south-top);
+    letter-spacing: 0.4em;
+  }
+
+  .heading :global(.word-2) {
+    grid-row: 2;
+    grid-column: south-start;
+    margin-top: 0.55cqw;
+    letter-spacing: 0.25em;
+  }
+
+  .is-the-best {
+    grid-row: 3;
+    grid-column: is-start / -1;
+    contain: inline-size;
+    margin-top: 4.55cqw;
+  }
+
+  .heading :global(.word-3) {
+    letter-spacing: 0.4em;
+  }
+
+  .heading :global(.word-4) {
+    letter-spacing: 0.22em;
+  }
+
+  .heading :global(.word-5) {
+    letter-spacing: 0.15em;
+  }
+
+  /* The caret: 0.07em wide, 0.8em tall, taking no room so the letters never move */
+  .heading :global(.caret) {
+    display: inline-block;
+    width: 0.07em;
+    height: 0.8em;
+    margin-inline: 0.06em -0.13em;
+    vertical-align: -0.04em;
+    background: var(--white);
+    opacity: 0;
+  }
+
+  .heading :global(.caret-end) {
+    opacity: 1;
+  }
+
+  /* Legal lines and mountain: the row beside the middle line */
+  .legal {
+    grid-row: 4;
+    grid-column: 1 / line;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+    margin: 7.65cqw max(3cqw, var(--ball) / 2 + 1px) 0 3cqw;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: right;
+    text-shadow:
+      0 0 12px rgb(255 255 255 / 55%),
+      0 0 30px rgb(255 255 255 / 28%);
+  }
+
+  .legal-copyright {
+    font-size: clamp(0.75rem, 0.5rem + 1.35cqw, 1rem); /* 3.4% at 390 px: 13.3px */
+  }
+
+  .legal-status {
+    font-size: clamp(0.6875rem, 0.5rem + 1.03cqw, 0.875rem); /* 3.08% at 390 px: 12px */
+  }
+
+  .mountain {
+    grid-row: 4;
+    grid-column: south-start;
+    contain: inline-size; /* the image never widens the text column */
+    margin: 5.65cqw 0 5cqw;
+  }
+
+  .mountain img {
+    width: 50cqw;
+    height: 25cqw;
+    object-fit: contain;
+  }
+
+  /* Stats: stacked and centered on mobile */
+  .stats {
+    grid-row: 5;
+    grid-column: 1 / -1;
+    contain: inline-size; /* spans every column without widening any */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.9375rem; /* 47px between rows (SPEC §06) */
+    margin-top: 13cqw;
+    font-weight: 700;
+  }
+
+  .stat {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem; /* 14px from numeral to label (SPEC §06) */
+  }
+
+  .numeral {
+    display: grid;
+    font-size: var(--fs-numeral);
+    line-height: 0.8;
+  }
+
+  .stat-label {
+    display: inline-grid;
+    inline-size: min-content; /* PARTNER SCHOOLS on two lines */
+    margin-top: 0.8cqw;
+    font-size: var(--fs-label);
+    line-height: 1.15;
+  }
+
+  /* The stats' text for assistive tech is in the visually hidden spans. What shows is drawn
+     from data-text: decorative copies that fade and count up, so the in-between frames of the
+     reveal are not read as text (or checked for contrast) while they are half transparent. */
+  [data-text]::before {
+    content: attr(data-text);
+  }
+
+  /* The final value reserves the width; the gray and lit copies stack in the same cell */
+  .numeral > *,
+  .stat-label > * {
+    grid-area: 1 / 1;
+  }
+
+  .reserve {
+    visibility: hidden;
+  }
+
+  .dim {
+    color: var(--gray);
+    opacity: 0;
+  }
+
+  .lit {
+    text-shadow: var(--stat-glow);
+  }
+
+  @media (min-width: 48em) {
+    .frame {
+      max-width: 1366px;
+    }
+
+    .layout {
+      /* SPEC §02 Display, Stat numeral and Stat label. The vw of the tokens becomes cqw of the
+         frame: past 1366 px the frame stops growing, and so must the type set against it. */
+      --fs-statement: clamp(2.75rem, 1rem + 6.22cqw, 6.3125rem);
+      --fs-numeral: clamp(9.375rem, 1rem + 27.45cqw, 24.4375rem);
+      --fs-label: clamp(1.375rem, 1rem + 2.2cqw, 2.875rem);
+      --south-top: 5.64cqw;
+      --ball: 1.7937rem; /* 28.7px */
+      --rise: 3cqw;
+      --ball-fade: 60;
+      --stat-glow: 0 0 30px rgb(255 255 255 / 55%), 0 0 82px rgb(255 255 255 / 28%);
+
+      /* 48em to 80em: the stagger between SOUTH WEST and IS THE BEST halves (SPEC §06) */
+      grid-template-columns:
+        minmax(0, 27.75fr) [is-start] minmax(0, 3.65fr) [line] var(--hairline) minmax(var(--ball-clearance), 2.5fr)
+        [south-start] minmax(max-content, 66.1fr);
+      padding-bottom: 0;
+    }
+
+    .heading :global(.word-1) {
+      letter-spacing: 0.637em;
+    }
+
+    .heading :global(.word-2) {
+      margin-top: 0.57cqw;
+      letter-spacing: 0.396em;
+    }
+
+    .is-the-best {
+      margin-top: 3.05cqw;
+    }
+
+    .heading :global(.word-3) {
+      letter-spacing: 0.637em;
+    }
+
+    .heading :global(.word-4) {
+      letter-spacing: 0.345em;
+    }
+
+    .heading :global(.word-5) {
+      letter-spacing: 0.242em;
+    }
+
+    .line-top {
+      margin-bottom: 0.35cqw;
+    }
+
+    .line-mid {
+      margin-top: 6.59cqw;
+    }
+
+    .line-bottom {
+      display: block;
+      grid-row: 6;
+      height: 4.7cqw;
+    }
+
+    .legal {
+      gap: 0.35rem;
+      margin: 7.79cqw max(3.4cqw, var(--ball) / 2 + 1px) 0 3.8cqw;
+      text-shadow:
+        0 0 16.4px rgb(255 255 255 / 55%),
+        0 0 41px rgb(255 255 255 / 28%);
+    }
+
+    .legal-copyright {
+      font-size: clamp(0.75rem, 0.25rem + 1.2cqw, 1.25rem); /* 20px at 1366 */
+    }
+
+    .legal-status {
+      font-size: clamp(0.625rem, 0.25rem + 0.8cqw, 0.875rem); /* 14px at 1366 */
+    }
+
+    .mountain {
+      margin: 7.49cqw 0 3.7cqw;
+    }
+
+    .mountain img {
+      width: 34.8cqw;
+      height: 17.7cqw;
+    }
+
+    /* Stats: a staggered diagonal, all three in one grid cell. The numerals' empty leading
+       overlaps the rows above and below, so the middle line ends where the 4 begins. Each stat
+       drops at least far enough for the label above it to clear its numeral at any text size. */
+    .stats {
+      --drop-1: max(0.329 * var(--fs-numeral), 0.04 * var(--fs-numeral) + 1.4 * var(--fs-label));
+      --drop-2: calc(
+        var(--drop-1) + max(0.202 * var(--fs-numeral), 0.033 * var(--fs-numeral) + 1.4 * var(--fs-label))
+      );
+
+      display: grid;
+      align-items: start;
+      margin-top: calc(-0.227 * var(--fs-numeral));
+      margin-bottom: calc(-0.2235 * var(--fs-numeral));
+    }
+
+    .stat {
+      grid-area: 1 / 1;
+      justify-self: start;
+      gap: 1.375rem; /* 22px from numeral to label (SPEC §07) */
+      white-space: nowrap;
+    }
+
+    .stat:nth-child(1) {
+      margin-left: 7.2cqw;
+    }
+
+    .stat:nth-child(2) {
+      margin-top: var(--drop-1);
+      margin-left: 29.1cqw;
+    }
+
+    .stat:nth-child(3) {
+      margin-top: var(--drop-2);
+      margin-left: 67cqw;
+    }
+
+    .numeral {
+      line-height: 1.19;
+    }
+
+    .stat-label {
+      inline-size: auto;
+      /* STATES sits just below the end of the middle line: low enough to clear the ball there */
+      margin-top: max(0.262 * var(--fs-numeral), 0.227 * var(--fs-numeral) + var(--ball) / 2);
+      line-height: 1.4;
+    }
+
+    .stat:nth-child(2) .stat-label {
+      margin-top: calc(0.255 * var(--fs-numeral));
+    }
+
+    .stat:nth-child(3) .stat-label {
+      margin-top: calc(0.252 * var(--fs-numeral));
+    }
+  }
+
+  @media (min-width: 80em) {
+    .layout {
+      grid-template-columns:
+        minmax(0, 21.6fr) [is-start] minmax(0, 9.8fr) [line] var(--hairline) minmax(var(--ball-clearance), 2.5fr)
+        [south-start] minmax(max-content, 66.1fr);
+    }
+  }
+
+  /* The animation's starting state, only when statement.ts is going to play it */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .heading :global(.char:not(.is-typed)) {
+      opacity: 0;
+    }
+
+    .heading :global(.caret-end:not(.is-current)) {
+      opacity: 0;
+    }
+
+    .heading :global(.caret.is-current) {
+      opacity: 1;
+      animation: blink 1s steps(1) infinite;
+    }
+
+    .layout:not([data-revealed]) .stat {
+      opacity: 0;
+      transform: translateY(var(--rise));
+    }
+
+    .layout:not([data-revealed]) .lit {
+      opacity: 0;
+    }
+
+    .layout:not([data-revealed]) .dim {
+      opacity: 1;
+    }
+  }
+
+  @keyframes blink {
+    0% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0;
+    }
+  }
+</style>
