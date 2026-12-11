@@ -1,0 +1,374 @@
+---
+// The contact form and its "Message sent" panel (SPEC §05 Contact Us page, §00.7 Forms).
+// Behavior is in the script below; Turnstile's script loads from here, on this page only.
+interface Props {
+  siteKey: string;
+}
+const { siteKey } = Astro.props;
+---
+
+<div class="contact" data-contact data-site-key={siteKey}>
+  <form class="cform" novalidate>
+    <fieldset class="nameset">
+      <legend>Name</legend>
+      <div class="names">
+        <div class="fld">
+          <label for="f-first">First name <span class="req">(required)</span></label>
+          <input id="f-first" name="first" type="text" autocomplete="given-name" aria-required="true" />
+          <p class="ferr" id="err-first" hidden></p>
+        </div>
+        <div class="fld">
+          <label for="f-last">Last name <span class="req">(required)</span></label>
+          <input id="f-last" name="last" type="text" autocomplete="family-name" aria-required="true" />
+          <p class="ferr" id="err-last" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+    <div class="fld">
+      <label for="f-email">Email <span class="req">(required)</span></label>
+      <input id="f-email" name="email" type="email" autocomplete="email" aria-required="true" />
+      <p class="ferr" id="err-email" hidden></p>
+    </div>
+    <div class="fld">
+      <label for="f-subject">Subject <span class="req">(required)</span></label>
+      <input id="f-subject" name="subject" type="text" aria-required="true" />
+      <p class="ferr" id="err-subject" hidden></p>
+    </div>
+    <div class="fld">
+      <label for="f-message">Message <span class="req">(required)</span></label>
+      <textarea id="f-message" name="message" rows="7" aria-required="true"></textarea>
+      <p class="ferr" id="err-message" hidden></p>
+    </div>
+
+    <!-- Honeypot: people never see or reach it; bots fill it. -->
+    <div class="visually-hidden" aria-hidden="true">
+      <input type="text" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="turnstile" data-turnstile></div>
+
+    <p class="ferr failure" id="err-send" role="alert" hidden></p>
+    <div><button type="submit" class="button">Submit</button></div>
+  </form>
+
+  <div role="status">
+    <div class="fdone" data-done hidden>
+      <h2 tabindex="-1">Message sent</h2>
+      <p>Thanks, <span data-done-name></span>. We will reply to <span data-done-email></span> as soon as we can.</p>
+      <div><button type="button" class="button" data-again>Send another message</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import {
+    CONTACT_FIELDS,
+    CONTACT_HONEYPOT,
+    CONTACT_TURNSTILE_TOKEN,
+    type ContactErrors,
+    type ContactField,
+    type ContactResponse,
+    validateContact,
+  } from "../../lib/contact.ts";
+
+  interface TurnstileApi {
+    render(el: HTMLElement, options: { sitekey: string; callback: (token: string) => void; "expired-callback": () => void }): string;
+    reset(widgetId?: string): void;
+  }
+  const turnstileWindow = window as unknown as { turnstile?: TurnstileApi };
+
+  const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  const TOKEN_WAIT_MS = 10_000;
+
+  const root = document.querySelector<HTMLElement>("[data-contact]")!;
+  const form = root.querySelector<HTMLFormElement>("form")!;
+  const sendError = root.querySelector<HTMLElement>("#err-send")!;
+  const submit = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+  const done = root.querySelector<HTMLElement>("[data-done]")!;
+  const siteKey = root.dataset.siteKey!;
+
+  // Turnstile loads on the first touch of the form (or Submit), so the page itself stays light.
+  let token = "";
+  let widgetId: string | undefined;
+  let waiters: Array<() => void> = [];
+  let loading: Promise<void> | undefined;
+
+  function loadTurnstile(): Promise<void> {
+    loading ??= new Promise<void>((resolve) => {
+      const script = document.createElement("script");
+      script.src = TURNSTILE_SRC;
+      script.async = true;
+      script.onload = () => {
+        widgetId = turnstileWindow.turnstile?.render(root.querySelector<HTMLElement>("[data-turnstile]")!, {
+          sitekey: siteKey,
+          callback: (value) => {
+            token = value;
+            waiters.splice(0).forEach((wake) => wake());
+          },
+          "expired-callback": () => {
+            token = "";
+          },
+        });
+        resolve();
+      };
+      script.onerror = () => resolve();
+      document.head.append(script);
+    });
+    return loading;
+  }
+
+  async function takeToken(): Promise<string> {
+    await loadTurnstile();
+    if (!token) {
+      await new Promise<void>((resolve) => {
+        waiters.push(resolve);
+        setTimeout(resolve, TOKEN_WAIT_MS);
+      });
+    }
+    return token;
+  }
+
+  function resetToken() {
+    token = "";
+    if (widgetId !== undefined) turnstileWindow.turnstile?.reset(widgetId);
+  }
+
+  form.addEventListener("focusin", () => void loadTurnstile(), { once: true });
+  form.addEventListener("pointerdown", () => void loadTurnstile(), { once: true });
+
+  const input = (field: ContactField) => form.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement;
+  const message = (field: ContactField) => form.querySelector<HTMLElement>(`#err-${field}`)!;
+
+  function showErrors(errors: ContactErrors) {
+    for (const field of CONTACT_FIELDS) {
+      const text = errors[field];
+      const el = input(field);
+      const msg = message(field);
+      if (text) {
+        el.setAttribute("aria-invalid", "true");
+        el.setAttribute("aria-describedby", msg.id);
+        msg.textContent = text;
+        msg.hidden = false;
+      } else {
+        el.removeAttribute("aria-invalid");
+        el.removeAttribute("aria-describedby");
+        msg.textContent = "";
+        msg.hidden = true;
+      }
+    }
+    const first = CONTACT_FIELDS.find((field) => errors[field]);
+    if (first) input(first).focus();
+  }
+
+  function showSendError(reason: string) {
+    sendError.replaceChildren(
+      `${reason} Please try again, or email the eboard directly at `,
+    );
+    const link = document.createElement("a");
+    link.href = "mailto:eboard@swuvsa.org";
+    link.textContent = "eboard@swuvsa.org";
+    sendError.append(link, ".");
+    sendError.hidden = false;
+  }
+
+  function setSending(sending: boolean) {
+    submit.disabled = sending;
+    submit.textContent = sending ? "Sending…" : "Submit";
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    sendError.hidden = true;
+    const values = Object.fromEntries(CONTACT_FIELDS.map((field) => [field, input(field).value]));
+    const result = validateContact(values);
+    if (!result.ok) {
+      showErrors(result.errors);
+      return;
+    }
+    showErrors({});
+
+    setSending(true);
+    try {
+      const honeypot = (form.elements.namedItem(CONTACT_HONEYPOT) as HTMLInputElement).value;
+      const body = { ...result.value, [CONTACT_HONEYPOT]: honeypot, [CONTACT_TURNSTILE_TOKEN]: await takeToken() };
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = (await response.json().catch(() => null)) as ContactResponse | null;
+      if (data?.ok) {
+        form.hidden = true;
+        done.querySelector("[data-done-name]")!.textContent = result.value.first;
+        done.querySelector("[data-done-email]")!.textContent = result.value.email;
+        done.hidden = false;
+        done.querySelector<HTMLElement>("h2")!.focus();
+      } else if (data && "errors" in data) {
+        showErrors(data.errors);
+      } else {
+        showSendError(data && "error" in data ? data.error : "Could not send your message.");
+      }
+    } catch {
+      showSendError("Could not send your message.");
+    } finally {
+      resetToken();
+      setSending(false);
+    }
+  });
+
+  root.querySelector("[data-again]")!.addEventListener("click", () => {
+    form.reset();
+    showErrors({});
+    sendError.hidden = true;
+    done.hidden = true;
+    form.hidden = false;
+    input("first").focus();
+  });
+</script>
+
+<style>
+  .cform {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .turnstile:empty {
+    display: none;
+  }
+
+  .cform[hidden],
+  .fdone[hidden] {
+    display: none;
+  }
+
+  .nameset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .nameset legend {
+    padding: 0;
+    margin-bottom: 0.625rem;
+    font-size: 1.1875rem;
+    line-height: normal;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  .names {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .fld {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .fld label {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  .req {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--text-dim);
+  }
+
+  .fld input,
+  .fld textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 3.25rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid #c9cdcf;
+    border-radius: 0;
+    background: #f8f8f8;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  .fld textarea {
+    min-height: 12.5rem;
+    resize: vertical;
+  }
+
+  .fld input:focus-visible,
+  .fld textarea:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 3px;
+    box-shadow: 0 0 18px rgb(255 255 255 / 45%);
+  }
+
+  .fld [aria-invalid="true"] {
+    border: 2px solid #ff8a8a;
+  }
+
+  .ferr {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: #ffb3b3;
+  }
+
+  .failure a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
+  .fdone {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin-top: 0.5rem;
+    padding: 1.75rem;
+    border: 1px solid rgb(255 255 255 / 30%);
+  }
+
+  .fdone h2 {
+    margin: 0;
+    font-size: 1.625rem;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .fdone h2:focus {
+    outline: none;
+  }
+
+  .fdone p {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--text-soft);
+  }
+
+  @media (min-width: 48em) {
+    .names {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fdone h2 {
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+    }
+  }
+</style>
