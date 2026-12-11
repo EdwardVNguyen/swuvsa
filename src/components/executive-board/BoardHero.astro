@@ -1,0 +1,83 @@
+---
+// Executive Board hero (SPEC §05 Executive Board page): the h1 and the group image, with the gold
+// band running the full window width behind the image, lined up with the emblem. The band is drawn
+// in CSS (the image's own bar ends were erased) so there is no seam at any width.
+//
+// Values are ExecutiveBoard.dc.html's at 1366 px and the Mobile file's at 390 px (cqw converted to
+// rem, SPEC §00.3).
+import { Picture } from "astro:assets";
+import group from "../../assets/executive-board/group.webp";
+---
+
+<section class="hero" aria-labelledby="board-heading">
+  <h1 id="board-heading" class="title">EXECUTIVE BOARD</h1>
+  <div class="group">
+    <div class="band" aria-hidden="true"></div>
+    <Picture
+      src={group}
+      alt="The SWUVSA executive board gathered around the gold and red SWUVSA lotus emblem"
+      formats={["avif", "webp"]}
+      fallbackFormat="webp"
+      widths={[420, 744]}
+      sizes="(min-width: 48em) 46rem, 26.25rem"
+      loading="eager"
+    />
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow-x: clip; /* the band reaches past the group; the window is its edge */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.75rem;
+    padding: 2.5rem 0 3.5rem;
+    background: var(--ink);
+  }
+
+  .title {
+    margin-right: -0.3em; /* the last letter's tracking would push the title off center */
+    font-size: 2rem;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .group {
+    position: relative;
+    width: min(100%, 26.25rem);
+  }
+
+  .group :global(img) {
+    position: relative; /* above the band: the emblem circle sits on top of it */
+    width: 100%;
+    height: auto;
+  }
+
+  .band {
+    position: absolute;
+    top: 63.77%;
+    height: 4.34%;
+    left: -100vw;
+    right: -100vw;
+    background: #e0b77c;
+  }
+
+  @media (min-width: 48em) {
+    .hero {
+      gap: 2.5625rem;
+      padding: 3.75rem 0 4.75rem;
+    }
+
+    .title {
+      font-size: clamp(1.875rem, 3.6vw, 3.125rem);
+    }
+
+    .group {
+      width: min(54vw, 46.5rem);
+    }
+  }
+</style>
