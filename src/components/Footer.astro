@@ -1,8 +1,10 @@
 ---
 // The footer on every page (SPEC §05 Footer, §00.7): lotus mark and wordmark linking home,
 // the "What we do" and "Resources" link columns, Stay Connected! (email and social icons)
-// and the bottom line. Links come from src/lib/site.ts. Desktop sizes are the design's cqw
-// of a 1366 px frame; below 48em the mobile layout stacks logo, columns, Stay Connected!.
+// and the bottom line. Links come from src/lib/site.ts. Below 48em the mobile layout stacks
+// logo, columns, Stay Connected!. On desktop, column widths and side padding are the design's
+// cqw of its 1366 px frame; type and the spacing around it are rem clamp()s (SPEC §00.3)
+// whose middle terms reproduce the design's cqw sizes at 1366 px.
 import { Image } from "astro:assets";
 import footerLotus from "../assets/brand/footer-lotus.png";
 import { email, footerColumns } from "../lib/site";
@@ -53,6 +55,8 @@ const year = new Date().getFullYear();
     --link-size: 1rem;
     --link-line: 1.6;
     --link-gap: 0.375rem;
+    /* Desktop spacing around text: the design's 0.8cqw (11 px at 1366 px) */
+    --gap-s: 0.5rem;
 
     position: relative;
     z-index: 1;
@@ -61,7 +65,7 @@ const year = new Date().getFullYear();
     box-shadow: 0 -4px 22px rgb(255 255 255 / 12%);
   }
 
-  /* The design's 1366 px frame; desktop sizes are cqw of it */
+  /* The design's 1366 px frame; desktop column widths and side padding are cqw of it */
   .frame {
     container-type: inline-size;
     max-width: 85.375rem;
@@ -72,10 +76,13 @@ const year = new Date().getFullYear();
     padding: 3rem var(--margin-x) 2.5rem;
   }
 
-  /* Two link columns side by side; one when they no longer fit (large text, 200% zoom) */
+  /*
+   * The two link columns side by side, down to 320 px; one column when they no longer fit
+   * (large text, 200% zoom). The 34% floor keeps it from ever making three.
+   */
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6rem, 34%)), 1fr));
     gap: 2.25rem 1.5rem;
     align-items: start;
   }
@@ -203,14 +210,16 @@ const year = new Date().getFullYear();
 
   @media (min-width: 48em) {
     .footer {
-      --link-size: clamp(0.9375rem, 1.68cqw, 1.4375rem);
+      --link-size: var(--fs-nav); /* 15-23 px, the design's 1.68cqw */
       --link-line: 1.4;
-      --link-gap: 1cqw;
+      --link-gap: clamp(0.375rem, 0.25rem + 0.71vw, 0.875rem); /* 1cqw, 14 px */
+      --gap-s: clamp(0.5rem, 0.25rem + 0.5vw, 0.6875rem); /* 0.8cqw, 11 px */
     }
 
     .inner {
       /* The desktop design draws its top rule inside the padding, so the border comes off it */
-      padding: calc(5cqw - var(--hairline)) 5cqw 4.5cqw;
+      padding: calc(clamp(2.5rem, 0.5rem + 4.4vw, 4.25rem) - var(--hairline)) 5cqw
+        clamp(2.5rem, 0.5rem + 3.9vw, 3.8125rem);
     }
 
     .grid {
@@ -220,7 +229,7 @@ const year = new Date().getFullYear();
 
     .home {
       grid-column: auto;
-      gap: 0.8cqw;
+      gap: var(--gap-s);
     }
 
     .home :global(img) {
@@ -228,11 +237,11 @@ const year = new Date().getFullYear();
     }
 
     .wordmark-top {
-      font-size: clamp(1rem, 2cqw, 1.75rem);
+      font-size: clamp(1rem, 0.5rem + 1.414vw, 1.75rem); /* 2cqw, 27 px */
     }
 
     .wordmark-bottom {
-      font-size: clamp(0.75rem, 1.5cqw, 1.3125rem);
+      font-size: clamp(0.75rem, 0.5rem + 0.914vw, 1.3125rem); /* 1.5cqw, 20.5 px */
     }
 
     .connect {
@@ -246,14 +255,14 @@ const year = new Date().getFullYear();
     }
 
     .footer :global(.footer-heading) {
-      margin-bottom: 0.4cqw;
-      font-size: clamp(1.25rem, 2.2cqw, 1.875rem);
+      margin-bottom: clamp(0.25rem, 0.125rem + 0.25vw, 0.375rem); /* 0.4cqw */
+      font-size: clamp(1.25rem, 0.5rem + 1.61vw, 1.875rem); /* 2.2cqw, 30 px */
     }
 
     .legal {
-      margin-top: 4.5cqw;
+      margin-top: clamp(2.25rem, 0.5rem + 3.9vw, 3.8125rem); /* 4.5cqw, 61 px */
       padding-top: 0;
-      font-size: clamp(0.75rem, 1.1cqw, 0.9375rem);
+      font-size: clamp(0.75rem, 0.5rem + 0.513vw, 0.9375rem); /* 1.1cqw, 15 px */
       letter-spacing: 0.3em;
     }
   }

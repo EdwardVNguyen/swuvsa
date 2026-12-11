@@ -14,19 +14,22 @@ const { column } = Astro.props;
   <h2 class="footer-heading">{column.heading}</h2>
   <ul>
     {
-      column.links.map((link) => (
-        <li>
-          {isExternal(link) ? (
-            <a class="footer-link glow" href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.ariaLabel}>
+      column.links.map((link) => {
+        const external = isExternal(link);
+        return (
+          <li>
+            <a
+              class="footer-link glow"
+              href={link.href}
+              target={external ? "_blank" : undefined}
+              rel={external ? "noopener noreferrer" : undefined}
+              aria-label={external ? link.ariaLabel : undefined}
+            >
               {link.label}
             </a>
-          ) : (
-            <a class="footer-link glow" href={link.href}>
-              {link.label}
-            </a>
-          )}
-        </li>
-      ))
+          </li>
+        );
+      })
     }
   </ul>
 </nav>
