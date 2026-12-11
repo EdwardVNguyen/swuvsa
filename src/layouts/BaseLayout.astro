@@ -2,6 +2,7 @@
 import { Font } from "astro:assets";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import { pagePath } from "../lib/page-path.ts";
 import "../styles/global.css";
 
 interface Props {
@@ -16,9 +17,7 @@ interface Props {
 const { title, description, headerGlow = false } = Astro.props;
 
 const fullTitle = `${title} | SWUVSA`;
-// With `build.format: "file"` the build-time path ends in ".html"; pages are served without it.
-const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "") || "/";
-const canonical = new URL(path, Astro.site).href;
+const canonical = new URL(pagePath(Astro.url.pathname), Astro.site).href;
 const ogImage = new URL("/og.png", Astro.site).href;
 ---
 
