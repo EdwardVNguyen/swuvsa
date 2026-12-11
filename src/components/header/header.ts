@@ -53,6 +53,12 @@ export function initHeader(header: HTMLElement): void {
     if (!isCompact() && isDropdownOpen() && !dropdown.contains(event.target as Node)) setDropdown(false);
   });
 
+  // A click into an embedded frame (the homepage hero video, #6) never reaches this document,
+  // but focus moves into the frame: treat that as a click outside.
+  window.addEventListener("blur", () => {
+    if (!isCompact() && isDropdownOpen() && document.activeElement instanceof HTMLIFrameElement) setDropdown(false);
+  });
+
   // Keyboard users leave the menu with Tab; close it behind them as a click outside would.
   dropdown.addEventListener("focusout", (event) => {
     const next = event.relatedTarget;
