@@ -17,7 +17,7 @@ const summary = schoolSummary(schools.map((s) => s.data));
   title="Partner Schools"
   description="SWUVSA is made up of six partner schools: two from Arizona, two from Nevada, one from Colorado, and one from Utah."
 >
-  <section class="banner">
+  <section class="banner" aria-labelledby="page-title">
     <Picture
       src={banner}
       alt="SWUVSA members smiling together outdoors in the snow"
@@ -29,12 +29,13 @@ const summary = schoolSummary(schools.map((s) => s.data));
       class="photo"
     />
     <div class="overlay" aria-hidden="true"></div>
-    <h1>PARTNER SCHOOLS</h1>
+    <h1 id="page-title">PARTNER SCHOOLS</h1>
   </section>
 
   <section class="schools" aria-labelledby="all-schools">
     <div class="inner">
-      <p id="all-schools" class="summary">{summary}</p>
+      <h2 id="all-schools" class="visually-hidden">All Partner Schools</h2>
+      <p class="summary">{summary}</p>
       <ul class="grid">
         {
           schools.map((s) => (
@@ -118,7 +119,7 @@ const summary = schoolSummary(schools.map((s) => s.data));
     }
 
     h1 {
-      font-size: clamp(2rem, 4.6vw, 3.925rem);
+      font-size: clamp(2rem, 1rem + 3.35vw, 3.925rem);
       letter-spacing: 0.32em;
     }
 
@@ -133,7 +134,7 @@ const summary = schoolSummary(schools.map((s) => s.data));
 
     .summary {
       margin-bottom: min(5vw, 4.275rem);
-      font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+      font-size: clamp(1.0625rem, 1rem + 0.43vw, 1.375rem);
     }
 
     .grid {
