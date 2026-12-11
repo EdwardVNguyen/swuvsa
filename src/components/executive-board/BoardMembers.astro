@@ -86,6 +86,7 @@ const members = (await getCollection("boardMembers")).sort((a, b) => a.data.orde
     object-fit: contain;
     object-position: bottom;
     /* the lowest 22% fades out so the cut-out never ends in a hard line */
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 22%);
     mask-image: linear-gradient(to top, transparent 0%, #000 22%);
   }
 
